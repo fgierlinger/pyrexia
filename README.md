@@ -7,12 +7,10 @@ medicine each person was given and who was sick when, so nobody has to ask
 "when did they last get something?" at 3 a.m.
 
 > [!NOTE]
-> PyRexia is in early development. Everything described here works
-> except the API, which is not available yet.
+> PyRexia is new. Everything described here works, but it has seen little
+> everyday use yet.
 
 ## Features
-
-Planned for the first version:
 
 **Log**
 

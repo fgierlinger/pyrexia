@@ -55,9 +55,9 @@ footer { font-size: 0.85rem; }
 .field.subfebrile_from { border-color: var(--subfebrile); }
 .field.febrile_from { border-color: var(--febrile); }
 
-.field.hidden { grid-template-columns: auto 1fr; align-items: center; }
-.field.hidden label { grid-column: 2; grid-row: 1; }
-.field.hidden .help { grid-column: 1 / -1; }
+.field:is(.hidden, .can_write) { grid-template-columns: auto 1fr; align-items: center; }
+.field:is(.hidden, .can_write) label { grid-column: 2; grid-row: 1; }
+.field:is(.hidden, .can_write) .help { grid-column: 1 / -1; }
 .help { margin: 0; font-size: 0.85rem; }
 
 input, select, textarea, .button {
@@ -117,6 +117,8 @@ main a.button.danger { color: var(--febrile); }
 ul { margin: 0; padding: 0; list-style: none; }
 .doses { display: grid; gap: 0.5rem; }
 .items li + li, .entries li + li { border-top: 1px solid var(--line); }
+li.row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.token { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 .items a { display: inline-block; padding: 0.5rem 0; }
 .entries { gap: 0; padding-block: 0; }
 .entries a { display: grid; grid-template-columns: 3rem 1fr auto; gap: 0.5rem; padding: 0.75rem 0; text-decoration: none; }

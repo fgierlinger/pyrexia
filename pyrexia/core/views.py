@@ -14,6 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from pyrexia.core import backup, curve, forms, history, overview, statistics
 from pyrexia.core.models import (
+    ApiToken,
     Diagnosis,
     Dose,
     HouseholdSettings,
@@ -180,8 +181,31 @@ def household_settings(request):
         "last_snapshot": backup.last_snapshot(),
         "snapshots": len(backup.snapshots()),
         "backup_late": backup.is_late(),
+        "tokens": request.user.api_tokens.all(),
     }
     return render(request, "pyrexia/settings.html", context)
+
+
+def new_token(request):
+    form = forms.ApiTokenForm(request.POST or None, instance=ApiToken(user=request.user))
+    if request.method == "POST" and form.is_valid():
+        token = form.save(commit=False)
+        response = render(
+            request, "pyrexia/token.html", {"name": token.name, "token": token.issue()}
+        )
+        response["Cache-Control"] = "no-store"
+        return response
+    context = {"form": form, "label": "API token", "back": reverse("settings")}
+    return render(request, "pyrexia/item_form.html", context)
+
+
+def delete_token(request, pk):
+    token = get_object_or_404(request.user.api_tokens, pk=pk)
+    if request.method == "POST":
+        token.delete()
+        messages.success(request, f"Deleted the API token {token}. It no longer works.")
+        return redirect("settings")
+    return render(request, "pyrexia/delete.html", {"record": token, "back": reverse("settings")})
 
 
 def new_item(request, kind):

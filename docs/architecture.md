@@ -2,9 +2,8 @@
 
 [← Back to README](../README.md)
 
-This document describes the intended design of the first version. The API does
-not exist yet. Terms such as *sick day* and *episode* are defined in
-the [glossary](../CONTEXT.md).
+This document describes the design of the first version. Terms such as *sick
+day* and *episode* are defined in the [glossary](../CONTEXT.md).
 
 ## Overview
 
@@ -27,7 +26,8 @@ flowchart LR
     Backup --> Snapshots[("/data/backups/")]
 ```
 
-Pages and API use the same services, so both follow the same rules.
+Pages and API use the same services and validation, so both follow the same
+rules.
 
 ## Technology
 
@@ -152,7 +152,10 @@ diagnoses appear in the calendar without a sick-day color.
   read and write, and only its hash is stored.
 - Doses logged through the API are given by the token's owner unless the
   request names another user.
-- Users cannot be managed through the API.
+- The API can read everything and log new entries. Entries cannot be changed or
+  deleted through it, and users, persons and medicines cannot be managed.
+- A browser login does not give access to the API, so other websites cannot
+  misuse it. Its documentation page does need a login.
 
 ## Backups
 

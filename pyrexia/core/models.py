@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from decimal import Decimal
 
 from django.contrib.auth.models import AbstractUser
@@ -13,6 +15,36 @@ MEASURABLE_CELSIUS = [MinValueValidator(Decimal("30")), MaxValueValidator(Decima
 
 class User(AbstractUser):
     """Someone who can log in. Not linked to the persons whose health is logged."""
+
+
+class ApiToken(models.Model):
+    """Lets a program act for a user. Only a hash is stored, so it can be shown just once."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="api_tokens")
+    name = models.CharField(max_length=100, help_text="Where you use it, such as iPhone shortcut.")
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    can_write = models.BooleanField(
+        "Can log entries", default=False, help_text="Without this, it can only read."
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [Lower("name"), "pk"]
+
+    def __str__(self):
+        return self.name
+
+    def issue(self) -> str:
+        """Save this with a new token, and return the token."""
+        token = f"pyrexia_{secrets.token_urlsafe(32)}"
+        self.token_hash = self.hash(token)
+        self.save()
+        return token
+
+    @staticmethod
+    def hash(token: str) -> str:
+        # The token is long and random, so it needs no slow password hash.
+        return hashlib.sha256(token.encode()).hexdigest()
 
 
 class HouseholdSettings(models.Model):

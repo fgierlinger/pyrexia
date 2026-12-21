@@ -23,6 +23,14 @@
   {% include "pyrexia/fields.html" %}
   <button class="button primary" type="submit">Save</button>
 </form>
+<section class="panel">
+  <h2>API tokens</h2>
+  <p class="muted">For your own shortcuts and home automation. See the <a href="{% url 'api-1.0.0:openapi-view' %}">API documentation</a>.</p>
+  <ul class="items">
+    {% for token in tokens %}<li class="row"><span>{{ token }} <span class="muted">{% if token.can_write %}read and log{% else %}read only{% endif %}, since {{ token.created_at|date:"j M Y" }}</span></span><a href="{% url 'delete_token' token.pk %}">Delete<span class="visually-hidden"> {{ token }}</span></a></li>{% empty %}<li class="muted">You have none.</li>{% endfor %}
+  </ul>
+  <a class="button" href="{% url 'new_token' %}">Add an API token</a>
+</section>
 <section class="panel" id="backups">
   <h2>Backups</h2>
   {% if last_snapshot %}<p>Last snapshot: {{ last_snapshot|date:"D j M Y, H:i" }} ({{ last_snapshot|ago }})<br><span class="muted">{{ snapshots }} kept</span></p>{% else %}<p>No snapshot yet.</p>{% endif %}

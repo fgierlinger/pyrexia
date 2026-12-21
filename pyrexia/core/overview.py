@@ -17,11 +17,11 @@ class Card:
 
 
 def cards(now: dt.datetime) -> list[Card]:
+    return [card(person, now) for person in Person.objects.filter(hidden=False)]
+
+
+def card(person: Person, now: dt.datetime) -> Card:
     limits = HouseholdSettings.load()
-    return [_card(person, limits, now) for person in Person.objects.filter(hidden=False)]
-
-
-def _card(person: Person, limits: HouseholdSettings, now: dt.datetime) -> Card:
     reading = person.readings.first()
     recent = reading is not None and reading.at >= now - RECENT
     last: dict[str, Dose] = {}

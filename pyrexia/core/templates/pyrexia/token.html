@@ -1,0 +1,11 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}API token · PyRexia{% endblock %}
+{% block content %}
+<h1>{{ name }}</h1>
+<section class="panel">
+  <p>Copy this token now. It is not shown again.</p>
+  <p class="token">{{ token }}</p>
+  <p class="muted">Anyone who has it can use it, so keep it like a password.</p>
+  <a class="button primary" href="{% url 'settings' %}">Done</a>
+</section>
+{% endblock %}
