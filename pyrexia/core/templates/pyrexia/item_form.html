@@ -1,0 +1,15 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}{{ label|capfirst }} · PyRexia{% endblock %}
+{% block content %}
+<h1>{% if delete %}Edit{% else %}Add{% endif %} {{ label }}</h1>
+<form class="panel" method="post">
+  {% csrf_token %}
+  {% include "pyrexia/fields.html" %}
+  {% if form.ingredients %}<datalist id="ingredients">{% for name in form.ingredients %}<option value="{{ name }}"></option>{% endfor %}</datalist>{% endif %}
+  <button class="button primary" type="submit">Save</button>
+</form>
+<p class="actions">
+  <a class="button" href="{{ back }}">Cancel</a>
+  {% if delete %}<a class="button danger" href="{{ delete }}">Delete</a>{% endif %}
+</p>
+{% endblock %}

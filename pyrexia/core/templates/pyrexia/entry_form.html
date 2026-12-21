@@ -1,0 +1,23 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}{{ person }}: {{ label }} · PyRexia{% endblock %}
+{% block content %}
+<h1>{{ person }}: {{ label }}</h1>
+<form class="panel" method="post">
+  {% csrf_token %}
+  {% include "pyrexia/fields.html" %}
+  {% if kind == 'dose' %}
+  {% if not entry %}<p><a href="{% url 'new_item' 'medicine' %}?next={{ request.path|urlencode }}">Add a medicine that is not listed</a></p>{% endif %}
+  {{ form.units|json_script:"units" }}
+  {{ form.last_amounts|json_script:"last-amounts" }}
+  {% endif %}
+  <button class="button primary" type="submit">Save</button>
+</form>
+<p class="actions">
+  {% if entry %}
+  <a class="button" href="{% url 'person' person.pk %}">Cancel</a>
+  <a class="button danger" href="{% url 'delete_entry' kind entry.pk %}">Delete</a>
+  {% else %}
+  <a class="button" href="{% url 'home' %}">Cancel</a>
+  {% endif %}
+</p>
+{% endblock %}

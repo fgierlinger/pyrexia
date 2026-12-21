@@ -1,0 +1,12 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}Delete · PyRexia{% endblock %}
+{% block content %}
+<h1>Delete this{% if person %} for {{ person }}{% endif %}?</h1>
+<form class="panel" method="post">
+  {% csrf_token %}
+  <p><strong>{{ record }}</strong>{% if record.at %}<br>{{ record.at|date:"l, j F Y, H:i" }}{% elif record.on %}<br>{{ record.on|date:"l, j F Y" }}{% endif %}</p>
+  <p class="muted">This cannot be undone.</p>
+  <button class="button danger" type="submit">Delete</button>
+</form>
+<p class="actions"><a class="button" href="{{ back }}">Cancel</a></p>
+{% endblock %}

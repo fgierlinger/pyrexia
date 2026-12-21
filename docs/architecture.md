@@ -3,7 +3,7 @@
 [← Back to README](../README.md)
 
 This document describes the intended design of the first version. So far, login,
-settings, the container and the workflows exist. Terms such as
+settings, logging, the first screen, the container and the workflows exist. Terms such as
 *sick day* and *episode* are defined in the [glossary](../CONTEXT.md).
 
 ## Overview
@@ -49,7 +49,6 @@ erDiagram
     PERSON ||--o{ DOSE : receives
     PERSON ||--o{ NOTE : has
     PERSON ||--o{ DIAGNOSIS : has
-    INGREDIENT |o--o{ MEDICINE : "is in"
     MEDICINE ||--o{ DOSE : "given as"
     USER ||--o{ DOSE : gives
     USER ||--o{ API_TOKEN : owns
@@ -59,28 +58,26 @@ erDiagram
         bool hidden
     }
     READING {
-        datetime measured_at
+        datetime at
         decimal celsius
-    }
-    INGREDIENT {
-        string name
     }
     MEDICINE {
         string name
-        string unit "ml, tablet"
+        string unit "optional: ml, tablet"
+        string active_ingredient "optional"
         bool hidden
     }
     DOSE {
-        datetime given_at
+        datetime at
         decimal amount "optional"
         string comment "optional"
     }
     NOTE {
-        datetime noted_at
+        datetime at
         string text
     }
     DIAGNOSIS {
-        date diagnosed_on
+        date on
         string name
     }
     USER {
@@ -100,7 +97,10 @@ erDiagram
 
 - A user logs in; a person is tracked. The two are not linked.
 - "Given by" defaults to the user who logs the dose and can be changed.
-- The amount of a new dose defaults to the last one for that person and medicine.
+- A new dose starts with the person's last medicine and the amount they last had
+  of it.
+- The active ingredient is a text on the medicine. Entering a known one again
+  keeps the existing spelling, so its medicines stay grouped.
 - The household settings are a single row that every user can change in the app.
 - Persons and medicines that have entries can be hidden but not deleted, so old
   statistics stay correct.
@@ -110,8 +110,14 @@ erDiagram
 
 One card per person shows the latest temperature and the last dose of each
 active ingredient in the past 24 hours, with the time since then. Medicines
-without an ingredient are listed by name. Each card has buttons to add a
-reading, dose or note.
+without an ingredient are listed by name. A temperature older than 24 hours is
+shown without a color. Each card has buttons to add a reading, dose or note.
+
+The page reloads every minute and when a phone returns to it, so the time since
+the last dose is never out of date.
+
+A person's name leads to their history: all entries by day, where they can be
+edited or deleted and a diagnosis can be added.
 
 ## Statistics
 

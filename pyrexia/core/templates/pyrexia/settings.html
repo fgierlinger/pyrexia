@@ -2,15 +2,25 @@
 {% block title %}Settings · PyRexia{% endblock %}
 {% block content %}
 <h1>Settings</h1>
+<section class="panel">
+  <h2>Persons</h2>
+  <ul class="items">
+    {% for person in persons %}<li><a href="{% url 'edit_item' 'person' person.pk %}">{{ person }}</a>{% if person.hidden %} <span class="muted">hidden</span>{% endif %}</li>{% empty %}<li class="muted">None yet.</li>{% endfor %}
+  </ul>
+  <a class="button" href="{% url 'new_item' 'person' %}">Add a person</a>
+</section>
+<section class="panel">
+  <h2>Medicines</h2>
+  <ul class="items">
+    {% for medicine in medicines %}<li><a href="{% url 'edit_item' 'medicine' medicine.pk %}">{{ medicine }}</a>{% if medicine.active_ingredient %} <span class="muted">{{ medicine.active_ingredient }}</span>{% endif %}{% if medicine.hidden %} <span class="muted">hidden</span>{% endif %}</li>{% empty %}<li class="muted">None yet.</li>{% endfor %}
+  </ul>
+  <a class="button" href="{% url 'new_item' 'medicine' %}">Add a medicine</a>
+</section>
 <form class="panel" method="post">
   {% csrf_token %}
   <h2>Temperature limits</h2>
-  <p class="muted">They apply to everyone in the household, including days already logged.</p>
-  {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
-  {% for field in form %}
-  <label class="field {{ field.name }}" for="{{ field.id_for_label }}"><span>{{ field.label }} (°C)</span>{{ field }}</label>
-  {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
-  {% endfor %}
-  <button class="primary" type="submit">Save</button>
+  <p class="muted">In °C. They apply to everyone in the household, including days already logged.</p>
+  {% include "pyrexia/fields.html" %}
+  <button class="button primary" type="submit">Save</button>
 </form>
 {% endblock %}

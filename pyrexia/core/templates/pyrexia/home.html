@@ -1,5 +1,42 @@
 {% extends "pyrexia/base.html" %}
+{% load pyrexia %}
+{% block body %} data-keep-fresh{% endblock %}
 {% block content %}
-<h1>Household</h1>
-<p class="muted">Logging is not available yet.</p>
+<h1 class="visually-hidden">Household</h1>
+{% for card in cards %}
+<section class="panel card {{ card.level }}" aria-labelledby="person-{{ card.person.pk }}">
+  <h2 id="person-{{ card.person.pk }}"><a href="{% url 'person' card.person.pk %}">{{ card.person }}</a></h2>
+  {% if card.reading %}
+  <p class="latest{% if not card.level %} muted{% endif %}">
+    <strong class="celsius">{{ card.reading }}</strong>
+    <span>{% if card.level and card.level != 'normal' %}{{ card.level }} · {% endif %}{{ card.reading.at|ago }} <span class="muted">({{ card.reading.at|date:"D j M, H:i" }})</span></span>
+  </p>
+  {% else %}
+  <p class="muted">No temperature logged yet.</p>
+  {% endif %}
+  {% if card.doses %}
+  <ul class="doses">
+    {% for dose in card.doses %}
+    <li>
+      <strong>{{ dose.medicine.substance }}</strong> {{ dose.at|ago }}
+      <span class="muted">({{ dose.at|date:"D H:i" }})<br>{% if dose.medicine.active_ingredient %}{{ dose.medicine }}{% if dose.quantity %}, {% endif %}{% endif %}{{ dose.quantity }}{% if dose.medicine.active_ingredient or dose.quantity %} · {% endif %}given by {{ dose.given_by }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No medicine logged in the past 24 hours.</p>
+  {% endif %}
+  <p class="actions">
+    <a class="button" href="{% url 'new_entry' card.person.pk 'reading' %}">Temperature<span class="visually-hidden"> for {{ card.person }}</span></a>
+    <a class="button" href="{% url 'new_entry' card.person.pk 'dose' %}">Medicine<span class="visually-hidden"> for {{ card.person }}</span></a>
+    <a class="button" href="{% url 'new_entry' card.person.pk 'note' %}">Note<span class="visually-hidden"> for {{ card.person }}</span></a>
+  </p>
+</section>
+{% empty %}
+<section class="panel">
+  <h2>Who is in your household?</h2>
+  <p class="muted">Add everyone whose health you want to log.</p>
+  <a class="button primary" href="{% url 'new_item' 'person' %}">Add a person</a>
+</section>
+{% endfor %}
 {% endblock %}
