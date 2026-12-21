@@ -3,7 +3,8 @@
 [← Back to README](../README.md)
 
 > [!NOTE]
-> This describes the intended setup. The image does not exist yet.
+> There is no release yet, so the `latest` image does not exist. API tokens and
+> backups are described as planned.
 
 ## Installation
 
@@ -53,14 +54,21 @@ so avoid exposing it directly to the internet.
 | `PYREXIA_ALLOWED_HOSTS` | `localhost` | Host names PyRexia is served under, separated by commas |
 | `PYREXIA_CSRF_TRUSTED_ORIGINS` | empty | Full address behind a reverse proxy, such as `https://pyrexia.example.org` |
 | `PYREXIA_TIME_ZONE` | `UTC` | Time zone for display, days and the nightly snapshot, such as `Europe/Vienna` |
-| `PYREXIA_SUBFEBRILE_FROM` | `37.5` | Lowest subfebrile temperature in °C |
-| `PYREXIA_FEBRILE_FROM` | `38.0` | Lowest febrile temperature in °C |
+
+If every address in `PYREXIA_CSRF_TRUSTED_ORIGINS` uses HTTPS, logging in works
+only over HTTPS.
 
 Generate a secret key with:
 
 ```bash
 openssl rand -base64 48
 ```
+
+## Temperature limits
+
+Every user can change the limits under **Settings** in PyRexia. The defaults are
+37.5 °C for subfebrile and 38.0 °C for febrile. A change also applies to days
+already logged.
 
 ## API tokens
 

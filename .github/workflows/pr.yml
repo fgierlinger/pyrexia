@@ -1,0 +1,63 @@
+name: pr
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      PYREXIA_SECRET_KEY: ci-only
+      PYREXIA_DATA_DIR: /tmp/pyrexia-data
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: |
+          pip install "uv==0.13.13"
+          uv sync --locked
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Pytest
+        run: uv run pytest
+
+      - name: Migrations are up to date
+        run: |
+          mkdir -p "$PYREXIA_DATA_DIR"
+          uv run python manage.py makemigrations --check --dry-run
+
+      - name: Image builds
+        run: docker build --tag pyrexia:ci .
+
+      - name: Container becomes healthy and creates a user
+        run: |
+          docker run --detach --name pyrexia --env PYREXIA_SECRET_KEY=ci-only \
+            --health-interval 2s pyrexia:ci
+          for _ in $(seq 30); do
+            status=$(docker inspect --format '{{ .State.Health.Status }}' pyrexia)
+            [ "$status" = healthy ] && break
+            sleep 1
+          done
+          docker logs pyrexia
+          [ "$status" = healthy ]
+          docker exec --env PYREXIA_PASSWORD=ci-only pyrexia python manage.py createuser alex

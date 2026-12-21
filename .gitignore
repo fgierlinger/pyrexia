@@ -1,0 +1,15 @@
+# Runtime data: health data never goes into the repository
+data/
+*.sqlite3*
+staticfiles/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local configuration
+.env
+.DS_Store

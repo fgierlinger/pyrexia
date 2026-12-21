@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}PyRexia{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'pyrexia/app.css' %}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'home' %}">PyRexia</a>
+    {% if user.is_authenticated %}
+    <nav aria-label="Main">
+      <a href="{% url 'settings' %}" {% if request.resolver_match.url_name == 'settings' %}aria-current="page"{% endif %}>Settings</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Log out</button></form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if user.is_authenticated %}<footer>PyRexia {{ version }} · logged in as {{ user.get_username }}</footer>{% endif %}
+</body>
+</html>
