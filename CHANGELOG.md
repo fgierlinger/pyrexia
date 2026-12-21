@@ -1,3 +1,10 @@
+## v0.2.0 (2026-12-21)
+
+### Feat
+
+- add an API with personal tokens (#6)
+- add fever curve and yearly statistics (#5)
+
 ## v0.1.0 (2026-12-21)
 
 ### Feat
