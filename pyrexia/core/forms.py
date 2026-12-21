@@ -21,15 +21,26 @@ from pyrexia.core.models import (
 CLOCK_DIFFERENCE = dt.timedelta(minutes=5)
 
 
-def decimal_input(step: str) -> forms.NumberInput:
-    return forms.NumberInput(attrs={"inputmode": "decimal", "step": step})
+class DecimalField(forms.DecimalField):
+    """Accepts a decimal comma as well as a point.
+
+    A text input, because iPhones can refuse the comma of their own keypad in a number input.
+    """
+
+    widget = forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"})
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.replace(",", ".")
+        return super().to_python(value)
 
 
 class HouseholdSettingsForm(forms.ModelForm):
     class Meta:
         model = HouseholdSettings
         fields = ["subfebrile_from", "febrile_from"]
-        widgets = {name: decimal_input("0.1") for name in fields}
+        field_classes = {name: DecimalField for name in fields}
+        widgets = {name: DecimalField.widget for name in fields}
 
 
 class LocalDateTimeField(forms.DateTimeField):
@@ -80,11 +91,9 @@ class ReadingForm(EntryForm):
     class Meta:
         model = Reading
         fields = ["person", "celsius", "at"]
-        field_classes = {"at": LocalDateTimeField}
+        field_classes = {"celsius": DecimalField, "at": LocalDateTimeField}
         widgets = {
-            "celsius": forms.NumberInput(
-                attrs={"inputmode": "decimal", "step": "0.1", "autofocus": True}
-            ),
+            "celsius": forms.TextInput(attrs=DecimalField.widget.attrs | {"autofocus": True}),
             "at": LocalDateTimeField.widget,
         }
 
@@ -93,8 +102,8 @@ class DoseForm(EntryForm):
     class Meta:
         model = Dose
         fields = ["person", "medicine", "amount", "at", "given_by", "comment"]
-        field_classes = {"at": LocalDateTimeField}
-        widgets = {"amount": decimal_input("any"), "at": LocalDateTimeField.widget}
+        field_classes = {"amount": DecimalField, "at": LocalDateTimeField}
+        widgets = {"amount": DecimalField.widget, "at": LocalDateTimeField.widget}
 
     def __init__(self, *args, user: User, **kwargs):
         super().__init__(*args, user=user, **kwargs)
