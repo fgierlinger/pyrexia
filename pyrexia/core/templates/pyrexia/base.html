@@ -14,6 +14,7 @@
     <a class="brand" href="{% url 'home' %}">PyRexia</a>
     {% if user.is_authenticated %}
     <nav aria-label="Main">
+      <a href="{% url 'statistics' %}" {% if request.resolver_match.url_name == 'statistics' %}aria-current="page"{% endif %}>Statistics</a>
       <a href="{% url 'settings' %}" {% if request.resolver_match.url_name == 'settings' %}aria-current="page"{% endif %}>Settings</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Log out</button></form>
     </nav>

@@ -1,0 +1,5 @@
+<form class="years" method="get">
+  <label for="year">Year</label>
+  <select id="year" name="year">{% for choice in years reversed %}<option{% if choice == year %} selected{% endif %}>{{ choice }}</option>{% endfor %}</select>
+  <button class="button" type="submit">Show</button>
+</form>

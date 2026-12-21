@@ -1,0 +1,20 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}Statistics {{ year }} · PyRexia{% endblock %}
+{% block content %}
+<h1>Statistics</h1>
+{% include "pyrexia/year_nav.html" %}
+<section class="panel">
+  <h2>{{ year }}</h2>
+  {% if rows %}
+  <table>
+    <thead><tr><th scope="col">Person</th><th scope="col" class="number">Sick days</th><th scope="col" class="number">Episodes</th><th scope="col" class="number">Doses</th></tr></thead>
+    <tbody>
+      {% for person, report in rows %}
+      <tr><th scope="row"><a href="{% url 'person_statistics' person.pk %}?year={{ year }}">{{ person }}</a></th><td class="number">{{ report.sick_days|length }}</td><td class="number">{{ report.episodes|length }}</td><td class="number">{{ report.doses }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Nobody has been added yet.</p>{% endif %}
+  <p class="muted help">A sick day is a day with a subfebrile or febrile temperature. An episode groups sick days with at most two days between them.</p>
+</section>
+{% endblock %}

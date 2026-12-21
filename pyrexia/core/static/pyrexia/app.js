@@ -36,3 +36,51 @@ if (medicine) {
     amount.value = lastAmounts[medicine.value] ?? "";
   });
 }
+
+// Charts: hovering or tapping shows the details of the nearest mark.
+const tip = document.createElement("div");
+tip.className = "tip";
+tip.hidden = true;
+document.body.append(tip);
+for (const chart of document.querySelectorAll("[data-chart]")) {
+  const marks = [...chart.querySelectorAll("[data-tip]")];
+  const crosshair = chart.querySelector(".crosshair");
+  const show = (event) => {
+    let nearest, box, least = Infinity;
+    for (const mark of marks) {
+      const rect = mark.getBoundingClientRect();
+      const x = rect.x + rect.width / 2 - event.clientX;
+      // Columns are chosen by month alone, points by the closest one.
+      const y = crosshair ? rect.y + rect.height / 2 - event.clientY : 0;
+      if (x * x + y * y < least) [nearest, box, least] = [mark, rect, x * x + y * y];
+    }
+    if (!nearest) return;
+    for (const mark of marks) mark.classList.toggle("active", mark === nearest);
+    tip.textContent = nearest.dataset.tip;
+    tip.hidden = false;
+    const middle = box.x + box.width / 2;
+    const left = Math.min(Math.max(8, middle - tip.offsetWidth / 2), innerWidth - tip.offsetWidth - 8);
+    const above = box.y - tip.offsetHeight - 8;
+    tip.style.left = `${left + scrollX}px`;
+    tip.style.top = `${(above > 0 ? above : box.bottom + 8) + scrollY}px`;
+    if (crosshair) {
+      const frame = chart.getBoundingClientRect();
+      const x = (middle - frame.x) * chart.viewBox.baseVal.width / frame.width;
+      crosshair.setAttribute("x1", x);
+      crosshair.setAttribute("x2", x);
+      crosshair.removeAttribute("hidden");
+    }
+  };
+  const hide = () => {
+    tip.hidden = true;
+    for (const mark of marks) mark.classList.remove("active");
+    crosshair?.setAttribute("hidden", "");
+  };
+  chart.addEventListener("pointermove", show);
+  chart.addEventListener("pointerdown", show);
+  // A tap keeps its details on screen until the next tap elsewhere.
+  chart.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") hide(); });
+  document.addEventListener("pointerdown", (event) => { if (!chart.contains(event.target)) hide(); }, true);
+}
+
+document.getElementById("year")?.addEventListener("change", (event) => event.target.form.requestSubmit());

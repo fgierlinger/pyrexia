@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="{{ person }}">
+  <a href="{% url 'person' person.pk %}" {% if current == 'history' %}aria-current="page"{% endif %}>History</a>
+  <a href="{% url 'curve' person.pk %}" {% if current == 'curve' %}aria-current="page"{% endif %}>Fever curve</a>
+  <a href="{% url 'person_statistics' person.pk %}" {% if current == 'statistics' %}aria-current="page"{% endif %}>Statistics</a>
+</nav>

@@ -8,6 +8,7 @@
   <a class="button" href="{% url 'new_entry' person.pk 'note' %}">Note</a>
   <a class="button" href="{% url 'new_entry' person.pk 'diagnosis' %}">Diagnosis</a>
 </p>
+{% include 'pyrexia/person_nav.html' with current='history' %}
 {% for day, entries in days %}
 <section>
   <h2>{{ day|date:"l, j F Y" }}</h2>

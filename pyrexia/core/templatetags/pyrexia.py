@@ -7,6 +7,12 @@ register = template.Library()
 
 
 @register.filter
+def percent_of(value: int, maximum: int) -> str:
+    """For CSS; never localized."""
+    return f"{100 * value / maximum:.1f}%"
+
+
+@register.filter
 def ago(at: dt.datetime) -> str:
     """The time since `at`: exact to the minute for two days, then in days."""
     minutes = int((timezone.now() - at).total_seconds() // 60)

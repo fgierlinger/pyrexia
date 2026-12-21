@@ -6,6 +6,9 @@ from pyrexia.core import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("persons/<int:pk>/", views.person, name="person"),
+    path("persons/<int:pk>/curve/", views.fever_curve, name="curve"),
+    path("persons/<int:pk>/statistics/", views.person_statistics, name="person_statistics"),
+    path("statistics/", views.household_statistics, name="statistics"),
     path("persons/<int:person_pk>/<str:kind>/new/", views.new_entry, name="new_entry"),
     path("entries/<str:kind>/<int:pk>/", views.edit_entry, name="edit_entry"),
     path("entries/<str:kind>/<int:pk>/delete/", views.delete_entry, name="delete_entry"),
