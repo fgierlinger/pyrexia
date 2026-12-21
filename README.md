@@ -7,9 +7,9 @@ medicine each person was given and who was sick when, so nobody has to ask
 "when did they last get something?" at 3 a.m.
 
 > [!NOTE]
-> PyRexia is in early development. Logging works; statistics, the API and
-> backups are not available yet. The documentation describes the intended first
-> version.
+> PyRexia is in early development. Logging and nightly backups work;
+> statistics and the API are not available yet. The documentation describes the
+> intended first version.
 
 ## Features
 

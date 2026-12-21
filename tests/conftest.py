@@ -5,6 +5,13 @@ import pytest
 from pyrexia.core.models import Medicine, Person
 
 
+@pytest.fixture(autouse=True)
+def data_dir(settings, tmp_path):
+    """Snapshots go to a fresh directory per test."""
+    settings.DATA_DIR = tmp_path
+    return tmp_path
+
+
 @pytest.fixture
 def user(django_user_model):
     return django_user_model.objects.create_user("alex", password="pw")

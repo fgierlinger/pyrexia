@@ -3,8 +3,8 @@
 [← Back to README](../README.md)
 
 > [!NOTE]
-> There is no release yet, so the `latest` image does not exist. API tokens and
-> backups are described as planned.
+> There is no release yet, so the `latest` image does not exist. API tokens are
+> described as planned.
 
 ## Installation
 
@@ -90,7 +90,10 @@ The endpoints are documented at `/api/docs`.
 ## Backup
 
 PyRexia writes a snapshot to `backups/db-YYYY-MM-DD.sqlite3` in the data volume
-every night at 03:00 and keeps the newest 14.
+every night at 03:00 and keeps the newest 14. If it was not running at that time,
+it catches up at the next start, so a new installation has its first snapshot
+right away. **Settings** shows the last one, and the first screen warns when there
+is none from the past two days.
 
 The snapshots are on the same disk as the database. Copy the volume to another
 machine with your usual backup tool, at any time after 03:00.

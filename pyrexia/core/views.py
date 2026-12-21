@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from pyrexia.core import forms, history, overview
+from pyrexia.core import backup, forms, history, overview
 from pyrexia.core.models import (
     Diagnosis,
     Dose,
@@ -48,7 +48,8 @@ def find(kinds: dict[str, Kind], name: str) -> Kind:
 
 
 def home(request):
-    return render(request, "pyrexia/home.html", {"cards": overview.cards(timezone.now())})
+    context = {"cards": overview.cards(timezone.now()), "backup_late": backup.is_late()}
+    return render(request, "pyrexia/home.html", context)
 
 
 def person(request, pk):
@@ -114,7 +115,14 @@ def household_settings(request):
         form.save()
         messages.success(request, "Settings saved.")
         return redirect("settings")
-    context = {"form": form, "persons": Person.objects.all(), "medicines": Medicine.objects.all()}
+    context = {
+        "form": form,
+        "persons": Person.objects.all(),
+        "medicines": Medicine.objects.all(),
+        "last_snapshot": backup.last_snapshot(),
+        "snapshots": len(backup.snapshots()),
+        "backup_late": backup.is_late(),
+    }
     return render(request, "pyrexia/settings.html", context)
 
 

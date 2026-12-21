@@ -3,6 +3,7 @@
 {% block body %} data-keep-fresh{% endblock %}
 {% block content %}
 <h1 class="visually-hidden">Household</h1>
+{% if backup_late %}<p class="notice error" role="alert">There is no recent backup. <a href="{% url 'settings' %}#backups">See settings</a></p>{% endif %}
 {% for card in cards %}
 <section class="panel card {{ card.level }}" aria-labelledby="person-{{ card.person.pk }}">
   <h2 id="person-{{ card.person.pk }}"><a href="{% url 'person' card.person.pk %}">{{ card.person }}</a></h2>
