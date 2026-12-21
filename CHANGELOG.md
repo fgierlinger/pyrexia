@@ -1,3 +1,9 @@
+## v0.3.0 (2026-12-21)
+
+### Feat
+
+- show the active ingredient when choosing a medicine (#7)
+
 ## v0.2.0 (2026-12-21)
 
 ### Feat
