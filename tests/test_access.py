@@ -1,9 +1,10 @@
 import pytest
-from django.urls import get_resolver, reverse
+from django.urls import URLPattern, get_resolver, reverse
 
 PUBLIC = {"login", "healthz", "logout"}
 ARGUMENTS = {"pk": 1, "person_pk": 1, "kind": "dose"}
-PAGES = [p for p in get_resolver().url_patterns if p.name not in PUBLIC]
+PATTERNS = get_resolver().url_patterns
+PAGES = [p for p in PATTERNS if isinstance(p, URLPattern) and p.name not in PUBLIC]
 
 
 @pytest.mark.django_db

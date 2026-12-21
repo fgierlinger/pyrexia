@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from pyrexia.core.models import (
+    ApiToken,
     Diagnosis,
     Dose,
     HouseholdSettings,
@@ -60,8 +61,10 @@ class LocalDateTimeField(forms.DateTimeField):
             local = parse_datetime(str(value))
         except ValueError:
             local = None
-        if local is None or timezone.is_aware(local):
+        if local is None:
             raise ValidationError(self.error_messages["invalid"], code="invalid")
+        if timezone.is_aware(local):  # from the API
+            return local
         latest = timezone.now() + CLOCK_DIFFERENCE
         times = [
             local.replace(fold=fold, tzinfo=timezone.get_current_timezone()).astimezone(dt.UTC)
@@ -160,6 +163,12 @@ class DiagnosisForm(EntryForm):
 def offered(model, current: int | None):
     """What can be chosen: everything not hidden, plus the entry's current one."""
     return model.objects.filter(Q(hidden=False) | Q(pk=current))
+
+
+class ApiTokenForm(forms.ModelForm):
+    class Meta:
+        model = ApiToken
+        fields = ["name", "can_write"]
 
 
 class ItemForm(forms.ModelForm):

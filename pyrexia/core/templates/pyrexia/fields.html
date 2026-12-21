@@ -1,7 +1,7 @@
 {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
 {% for field in form %}
 <div class="field {{ field.name }}">
-  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'amount' %} <span id="unit"></span>{% endif %}{% if not field.field.required and field.name != 'hidden' %} <span class="muted">(optional)</span>{% endif %}</label>
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'amount' %} <span id="unit"></span>{% endif %}{% if not field.field.required and field.name != 'hidden' and field.name != 'can_write' %} <span class="muted">(optional)</span>{% endif %}</label>
   {{ field }}
   {% if field.help_text %}<p class="muted help" id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</p>{% endif %}
   {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}

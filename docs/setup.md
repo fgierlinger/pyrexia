@@ -2,10 +2,6 @@
 
 [← Back to README](../README.md)
 
-> [!NOTE]
-> There is no release yet, so the `latest` image does not exist. API tokens are
-> described as planned.
-
 ## Installation
 
 You need Docker with the Compose plugin. Create a `compose.yaml`:
@@ -76,16 +72,59 @@ Every user can change the limits under **Settings** in PyRexia. The defaults are
 37.5 °C for subfebrile and 38.0 °C for febrile. A change also applies to days
 already logged.
 
-## API tokens
+## API
 
-Create a token in your settings, choose whether it may write, and copy it; it
-is shown only once. Send it with each request:
+Shortcuts and home automation can read everything and log new entries. Create a
+token under **Settings**, choose whether it can log entries, and copy it; it is
+shown only once. Send it with each request:
 
-```text
-Authorization: Bearer <token>
+```bash
+curl https://pyrexia.example.org/api/readings \
+  --header "Authorization: Bearer <token>" \
+  --json '{"person": "Mia", "celsius": 38.5}'
 ```
 
-The endpoints are documented at `/api/docs`.
+All operations are documented at `/api/docs`. Persons and medicines can be given
+by name or id. Without a time, an entry is logged for now.
+
+### iPhone shortcut
+
+To log a temperature by tapping an icon or asking Siri, create a shortcut with
+these actions:
+
+1. **Ask for Input**: type *Number*, question "Temperature?"
+2. **Get Contents of URL**: `https://pyrexia.example.org/api/readings`
+   - Method: *POST*
+   - Headers: `Authorization` with the value `Bearer <token>`
+   - Request Body: *JSON*, with the text `person` set to the name and `celsius`
+     set to *Provided Input*
+3. **Show Notification**: *Contents of URL*, to see whether it worked
+
+For medicine, use `/api/doses` with `person`, `medicine` and, if you like,
+`amount`.
+
+### Home Assistant
+
+Use a read-only token. Put `Bearer <token>` into `secrets.yaml` as
+`pyrexia_token`, then add this to `configuration.yaml`:
+
+```yaml
+rest:
+  - resource: https://pyrexia.example.org/api/persons/Mia/overview
+    headers:
+      Authorization: !secret pyrexia_token
+    scan_interval: 60
+    sensor:
+      - name: Mia temperature
+        device_class: temperature
+        unit_of_measurement: °C
+        value_template: "{{ value_json.reading.celsius if value_json.reading else none }}"
+      - name: Mia last medicine
+        device_class: timestamp
+        value_template: "{{ value_json.doses[0].at if value_json.doses else none }}"
+```
+
+`doses` covers the past 24 hours, newest first.
 
 ## Backup
 
