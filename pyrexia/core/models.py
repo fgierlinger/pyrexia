@@ -145,6 +145,13 @@ class Medicine(models.Model):
         return self.name
 
     @property
+    def label(self) -> str:
+        """The name with the active ingredient, unless that would only repeat it."""
+        if self.active_ingredient.casefold() in ("", self.name.casefold()):
+            return self.name
+        return f"{self.name} ({self.active_ingredient})"
+
+    @property
     def substance(self) -> str:
         """What the overview groups doses by: the active ingredient, or else the name."""
         return self.active_ingredient or self.name

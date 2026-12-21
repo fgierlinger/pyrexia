@@ -178,3 +178,12 @@ def test_deleting_asks_first(alex, mia):
 @pytest.mark.parametrize("url", ["/persons/{}/fever/new/", "/entries/person/{}/", "/persons/99/"])
 def test_unknown_addresses(alex, mia, url):
     assert alex.get(url.format(mia.pk)).status_code == 404
+
+
+def test_medicines_are_offered_with_their_active_ingredient(alex, mia, nurofen, cream):
+    Medicine.objects.create(name="Paracetamol", active_ingredient="paracetamol")
+
+    form = alex.get(f"/persons/{mia.pk}/dose/new/").context["form"]
+
+    labels = [label for value, label in form.fields["medicine"].choices if value]
+    assert labels == ["Nurofen syrup (Ibuprofen)", "Paracetamol", "Rash cream"]

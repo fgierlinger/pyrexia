@@ -112,6 +112,7 @@ class DoseForm(EntryForm):
         super().__init__(*args, user=user, **kwargs)
         dose = self.instance
         self.fields["medicine"].queryset = offered(Medicine, dose.medicine_id)
+        self.fields["medicine"].label_from_instance = lambda medicine: medicine.label
         self.fields["given_by"].queryset = User.objects.filter(
             Q(is_active=True) | Q(pk=dose.given_by_id)
         ).order_by("username")
