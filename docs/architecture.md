@@ -178,7 +178,7 @@ use, products with several active ingredients and languages other than English.
 ├── tests/
 ├── docs/
 ├── .github/
-│   ├── rulesets/        # Prepared branch rules
+│   ├── rulesets/        # Branch rules for main
 │   └── workflows/       # Checks, images and releases
 ├── manage.py
 ├── Dockerfile
