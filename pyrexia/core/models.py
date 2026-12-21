@@ -4,8 +4,11 @@ from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
+from django.utils import timezone
 
 PLAUSIBLE_CELSIUS = [MinValueValidator(Decimal("35")), MaxValueValidator(Decimal("42"))]
+MEASURABLE_CELSIUS = [MinValueValidator(Decimal("30")), MaxValueValidator(Decimal("45"))]
 
 
 class User(AbstractUser):
@@ -51,7 +54,135 @@ class HouseholdSettings(models.Model):
         ):
             raise ValidationError("The subfebrile limit must be lower than the febrile limit.")
 
+    def level(self, celsius: Decimal) -> str:
+        if celsius >= self.febrile_from:
+            return "febrile"
+        if celsius >= self.subfebrile_from:
+            return "subfebrile"
+        return "normal"
+
     @classmethod
     def load(cls) -> "HouseholdSettings":
         """The saved settings, or the defaults if nobody has changed them yet."""
         return cls.objects.filter(pk=1).first() or cls(pk=1)
+
+
+def unique_name(model: str) -> models.UniqueConstraint:
+    return models.UniqueConstraint(
+        Lower("name"),
+        name=f"unique_{model}_name",
+        violation_error_message=f"There is already a {model} with this name.",
+    )
+
+
+class Person(models.Model):
+    name = models.CharField(max_length=100)
+    hidden = models.BooleanField(
+        default=False, help_text="No longer offered for logging. Entries are kept."
+    )
+
+    class Meta:
+        ordering = [Lower("name")]
+        constraints = [unique_name("person")]
+
+    def __str__(self):
+        return self.name
+
+
+class Medicine(models.Model):
+    name = models.CharField(
+        max_length=100, help_text="As on the package, for example Nurofen syrup."
+    )
+    unit = models.CharField(
+        max_length=20, blank=True, help_text="For example ml or tablet. Leave empty for creams."
+    )
+    active_ingredient = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="For example ibuprofen. Medicines with the same one are shown together.",
+    )
+    hidden = models.BooleanField(
+        default=False, help_text="No longer offered for logging. Entries are kept."
+    )
+
+    class Meta:
+        ordering = [Lower("name")]
+        constraints = [unique_name("medicine")]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def substance(self) -> str:
+        """What the overview groups doses by: the active ingredient, or else the name."""
+        return self.active_ingredient or self.name
+
+
+class Reading(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="readings")
+    at = models.DateTimeField("Time", default=timezone.now)
+    celsius = models.DecimalField(
+        "Temperature (°C)", max_digits=3, decimal_places=1, validators=MEASURABLE_CELSIUS
+    )
+
+    class Meta:
+        ordering = ["-at", "-pk"]
+        indexes = [models.Index(fields=["person", "-at"])]
+
+    def __str__(self):
+        return f"{self.celsius} °C"
+
+
+class Dose(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="doses")
+    medicine = models.ForeignKey(Medicine, on_delete=models.PROTECT, related_name="doses")
+    amount = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    at = models.DateTimeField("Time", default=timezone.now)
+    given_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="doses_given")
+    comment = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-at", "-pk"]
+        indexes = [models.Index(fields=["person", "-at"])]
+
+    def __str__(self):
+        return f"{self.medicine} {self.quantity}".strip()
+
+    @property
+    def quantity(self) -> str:
+        """The amount with its unit, such as "2.5 ml"; empty if no amount was logged."""
+        if self.amount is None:
+            return ""
+        return f"{self.amount.normalize():f} {self.medicine.unit}".strip()
+
+
+class Note(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="notes")
+    text = models.TextField("Note", max_length=1000)
+    at = models.DateTimeField("Time", default=timezone.now)
+
+    class Meta:
+        ordering = ["-at", "-pk"]
+        indexes = [models.Index(fields=["person", "-at"])]
+
+    def __str__(self):
+        return self.text
+
+
+class Diagnosis(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="diagnoses")
+    name = models.CharField("Diagnosis", max_length=200)
+    on = models.DateField("Date", default=timezone.localdate)
+
+    class Meta:
+        ordering = ["-on", "-pk"]
+        indexes = [models.Index(fields=["person", "-on"])]
+
+    def __str__(self):
+        return self.name

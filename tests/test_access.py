@@ -1,19 +1,19 @@
 import pytest
-from django.urls import get_resolver
+from django.urls import get_resolver, reverse
 
-PUBLIC = {"login", "healthz"}
-PAGES = [p.name for p in get_resolver().url_patterns if p.name not in PUBLIC | {"logout"}]
+PUBLIC = {"login", "healthz", "logout"}
+ARGUMENTS = {"pk": 1, "person_pk": 1, "kind": "dose"}
+PAGES = [p for p in get_resolver().url_patterns if p.name not in PUBLIC]
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", PAGES)
-def test_pages_need_a_login(client, name):
-    from django.urls import reverse
+@pytest.mark.parametrize("page", PAGES, ids=lambda page: page.name)
+def test_pages_need_a_login(client, page):
+    url = reverse(page.name, kwargs={name: ARGUMENTS[name] for name in page.pattern.converters})
 
-    response = client.get(reverse(name))
-
-    assert response.status_code == 302
-    assert response.url.startswith("/login/")
+    for response in (client.get(url), client.post(url)):
+        assert response.status_code == 302
+        assert response.url.startswith("/login/")
 
 
 @pytest.mark.django_db

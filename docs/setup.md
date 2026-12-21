@@ -64,6 +64,12 @@ Generate a secret key with:
 openssl rand -base64 48
 ```
 
+## Persons and medicines
+
+Add the members of your household under **Settings**. Medicines can be added
+there or while logging a dose. Persons and medicines that have entries cannot be
+deleted; hide them to stop offering them for logging.
+
 ## Temperature limits
 
 Every user can change the limits under **Settings** in PyRexia. The defaults are

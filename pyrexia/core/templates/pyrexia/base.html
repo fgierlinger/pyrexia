@@ -7,8 +7,9 @@
   <title>{% block title %}PyRexia{% endblock %}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'pyrexia/app.css' %}">
+  <script src="{% static 'pyrexia/app.js' %}" defer></script>
 </head>
-<body>
+<body{% block body %}{% endblock %}>
   <header>
     <a class="brand" href="{% url 'home' %}">PyRexia</a>
     {% if user.is_authenticated %}
@@ -19,7 +20,7 @@
     {% endif %}
   </header>
   <main>
-    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% for message in messages %}<p class="notice{% if message.level_tag == 'error' %} error{% endif %}" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
   {% if user.is_authenticated %}<footer>PyRexia {{ version }} · logged in as {{ user.get_username }}</footer>{% endif %}

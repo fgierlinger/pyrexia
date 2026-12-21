@@ -54,16 +54,64 @@ footer { font-size: 0.85rem; }
 .field.subfebrile_from { border-color: var(--subfebrile); }
 .field.febrile_from { border-color: var(--febrile); }
 
-input, .primary {
+.field.hidden { grid-template-columns: auto 1fr; align-items: center; }
+.field.hidden label { grid-column: 2; grid-row: 1; }
+.field.hidden .help { grid-column: 1 / -1; }
+.help { margin: 0; font-size: 0.85rem; }
+
+input, select, textarea, .button {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
+  color: inherit;
   font: inherit; /* at least 16px, or iPhones zoom in on focus */
 }
-input { background: var(--bg); color: inherit; }
-.primary { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+input, select, textarea { background: var(--bg); }
+input[type="checkbox"] { width: 1.5rem; min-height: 1.5rem; accent-color: var(--accent); }
+.celsius input { font-size: 1.5rem; }
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary { border: 0; background: var(--accent); color: var(--on-accent); }
+.button.danger { border-color: var(--febrile); color: var(--febrile); }
+.button:disabled { opacity: 0.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions .button { flex: 1 0 auto; width: auto; padding-inline: 0.5rem; }
+
+main > .panel + .panel, main > .panel + form { margin-top: 1rem; }
+main > section > h2 { margin: 1.5rem 0 0.5rem; }
+main a { color: var(--accent); }
+main a.button, .card h2 a, .entries a { color: inherit; }
+main a.button.primary { color: var(--on-accent); }
+main a.button.danger { color: var(--febrile); }
+
+.card { gap: 0.75rem; border-left: 0.4rem solid var(--line); }
+.card.normal { border-left-color: var(--accent); }
+.card.subfebrile { border-left-color: var(--subfebrile); }
+.card.febrile { border-left-color: var(--febrile); }
+.latest { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.card .celsius { font-size: 1.75rem; line-height: 1.2; }
+.card.febrile .celsius, .entries .febrile { color: var(--febrile); }
+
+ul { margin: 0; padding: 0; list-style: none; }
+.doses { display: grid; gap: 0.5rem; }
+.items li + li, .entries li + li { border-top: 1px solid var(--line); }
+.items a { display: inline-block; padding: 0.5rem 0; }
+.entries { gap: 0; padding-block: 0; }
+.entries a { display: grid; grid-template-columns: 3rem 1fr auto; gap: 0.5rem; padding: 0.75rem 0; text-decoration: none; }
+.what { overflow-wrap: anywhere; }
+.entries .subfebrile { box-shadow: inset 0 -0.2rem var(--subfebrile); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .error { color: var(--febrile); font-weight: 600; }
-.notice { padding: 0.75rem 1rem; background: var(--panel); border: 1px solid var(--accent); border-radius: 0.5rem; }
+.notice { padding: 0.75rem 1rem; background: var(--panel); border: 1px solid currentColor; border-radius: 0.5rem; }

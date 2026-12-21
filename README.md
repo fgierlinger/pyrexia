@@ -7,9 +7,9 @@ medicine each person was given and who was sick when, so nobody has to ask
 "when did they last get something?" at 3 a.m.
 
 > [!NOTE]
-> PyRexia is in early development. You can log in and set the temperature
-> limits, but not log anything yet. The documentation describes the intended
-> first version.
+> PyRexia is in early development. Logging works; statistics, the API and
+> backups are not available yet. The documentation describes the intended first
+> version.
 
 ## Features
 

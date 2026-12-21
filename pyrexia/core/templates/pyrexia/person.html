@@ -1,0 +1,38 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}{{ person }} · PyRexia{% endblock %}
+{% block content %}
+<h1>{{ person }}</h1>
+<p class="actions">
+  <a class="button" href="{% url 'new_entry' person.pk 'reading' %}">Temperature</a>
+  <a class="button" href="{% url 'new_entry' person.pk 'dose' %}">Medicine</a>
+  <a class="button" href="{% url 'new_entry' person.pk 'note' %}">Note</a>
+  <a class="button" href="{% url 'new_entry' person.pk 'diagnosis' %}">Diagnosis</a>
+</p>
+{% for day, entries in days %}
+<section>
+  <h2>{{ day|date:"l, j F Y" }}</h2>
+  <ul class="panel entries">
+    {% for entry in entries %}
+    <li>
+      <a href="{% url 'edit_entry' entry.kind entry.record.pk %}">
+        <span class="time">{% if entry.at %}{{ entry.at|date:"H:i" }}{% endif %}</span>
+        <span class="what">
+          {% if entry.kind == 'reading' %}<strong class="celsius {{ entry.level }}">{{ entry.record }}</strong>{% if entry.level != 'normal' %} {{ entry.level }}{% endif %}
+          {% elif entry.kind == 'dose' %}<strong>{{ entry.record.medicine }}</strong> {{ entry.record.quantity }} <span class="muted">given by {{ entry.record.given_by }}{% if entry.record.comment %}<br>{{ entry.record.comment }}{% endif %}</span>
+          {% elif entry.kind == 'diagnosis' %}<span class="muted">Diagnosis:</span> <strong>{{ entry.record }}</strong>
+          {% else %}{{ entry.record.text|linebreaksbr }}{% endif %}
+        </span>
+        <span class="muted">Edit</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<p class="muted">Nothing logged{% if number > 1 %} before this{% else %} yet{% endif %}.</p>
+{% endfor %}
+<p class="actions">
+  {% if number > 1 %}<a class="button" href="?page={{ number|add:-1 }}">Newer</a>{% endif %}
+  {% if older %}<a class="button" href="?page={{ number|add:1 }}">Older</a>{% endif %}
+</p>
+{% endblock %}
