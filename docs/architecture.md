@@ -2,9 +2,9 @@
 
 [← Back to README](../README.md)
 
-This document describes the intended design of the first version. So far, login,
-settings, logging, the first screen, the container and the workflows exist. Terms such as
-*sick day* and *episode* are defined in the [glossary](../CONTEXT.md).
+This document describes the intended design of the first version. Statistics and
+the API do not exist yet. Terms such as *sick day* and *episode* are defined in
+the [glossary](../CONTEXT.md).
 
 ## Overview
 
@@ -152,7 +152,8 @@ diagnoses appear in the calendar without a sick-day color.
 
 A scheduler process runs next to the web server in the same container. At 03:00
 it writes a consistent copy of the database to `backups/` using SQLite's own
-backup function, and keeps the newest 14. After downtime, it catches up once.
+backup function, checks the copy and keeps the newest 14. After downtime, it
+catches up once. A failed attempt is repeated every minute.
 PyRexia shows a warning when the latest snapshot is more than two days old,
 which also reveals a scheduler that has stopped.
 

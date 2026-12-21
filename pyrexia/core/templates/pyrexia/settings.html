@@ -1,6 +1,6 @@
 {% extends "pyrexia/base.html" %}
 {% block title %}Settings · PyRexia{% endblock %}
-{% block content %}
+{% load pyrexia %}{% block content %}
 <h1>Settings</h1>
 <section class="panel">
   <h2>Persons</h2>
@@ -23,4 +23,10 @@
   {% include "pyrexia/fields.html" %}
   <button class="button primary" type="submit">Save</button>
 </form>
+<section class="panel" id="backups">
+  <h2>Backups</h2>
+  {% if last_snapshot %}<p>Last snapshot: {{ last_snapshot|date:"D j M Y, H:i" }} ({{ last_snapshot|ago }})<br><span class="muted">{{ snapshots }} kept</span></p>{% else %}<p>No snapshot yet.</p>{% endif %}
+  {% if backup_late %}<p class="error">The nightly snapshot is missing. Check the container's log.</p>{% endif %}
+  <p class="muted">Snapshots are on the same disk as the database. Copy them to another machine as well.</p>
+</section>
 {% endblock %}

@@ -87,7 +87,7 @@ input[type="checkbox"] { width: 1.5rem; min-height: 1.5rem; accent-color: var(--
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .actions .button { flex: 1 0 auto; width: auto; padding-inline: 0.5rem; }
 
-main > .panel + .panel, main > .panel + form { margin-top: 1rem; }
+main > .panel + .panel { margin-top: 1rem; }
 main > section > h2 { margin: 1.5rem 0 0.5rem; }
 main a { color: var(--accent); }
 main a.button, .card h2 a, .entries a { color: inherit; }

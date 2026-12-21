@@ -61,3 +61,19 @@ jobs:
           docker logs pyrexia
           [ "$status" = healthy ]
           docker exec --env PYREXIA_PASSWORD=ci-only pyrexia python manage.py createuser alex
+
+      - name: Container takes a snapshot that can be restored
+        run: |
+          for _ in $(seq 30); do
+            docker exec pyrexia sh -c 'ls /data/backups/db-*.sqlite3' && break
+            sleep 1
+          done
+          # A snapshot that includes the user, restored the way docs/setup.md says.
+          docker exec pyrexia python manage.py shell -c \
+            'from pyrexia.core import backup; backup.take_snapshot()'
+          docker stop pyrexia
+          docker run --rm --volumes-from pyrexia --entrypoint sh pyrexia:ci -c \
+            'rm -f /data/db.sqlite3* && cp /data/backups/db-*.sqlite3 /data/db.sqlite3'
+          docker start pyrexia
+          docker exec pyrexia python manage.py shell -c \
+            'from pyrexia.core.models import User; User.objects.get(username="alex")'
