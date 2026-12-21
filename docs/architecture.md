@@ -2,8 +2,8 @@
 
 [← Back to README](../README.md)
 
-This document describes the intended design of the first version. Statistics and
-the API do not exist yet. Terms such as *sick day* and *episode* are defined in
+This document describes the intended design of the first version. The API does
+not exist yet. Terms such as *sick day* and *episode* are defined in
 the [glossary](../CONTEXT.md).
 
 ## Overview
@@ -17,7 +17,7 @@ flowchart LR
     Client["Shortcut or automation"] -->|API token| API
 
     subgraph Container
-        Pages["Pages<br/>Django templates, HTMX"] --> Services["Services<br/>logging and statistics"]
+        Pages["Pages<br/>Django templates"] --> Services["Services<br/>logging and statistics"]
         API["API<br/>Django Ninja"] --> Services
         Scheduler["Scheduler"] --> Backup["Database snapshot"]
     end
@@ -36,8 +36,8 @@ Pages and API use the same services, so both follow the same rules.
 | Language | Python 3.13 | Good fit for a small web application |
 | Web framework | Django 5.2 LTS | Login, sessions, form protection and migrations included |
 | API | Django Ninja | Typed endpoints with generated documentation |
-| User interface | Django templates and HTMX | Interactive pages without a separate frontend build |
-| Charts | Chart.js | Handles the fever curve; served locally, no CDN |
+| User interface | Django templates and a little JavaScript | No separate frontend build |
+| Charts | SVG and HTML drawn by the server | No chart library to load or update; a small script adds the details on tap |
 | Database | SQLite | No second container, and a snapshot is one file |
 | Web server | Gunicorn and WhiteNoise | Serves pages and static files from one container |
 
@@ -121,6 +121,9 @@ edited or deleted and a diagnosis can be added.
 
 ## Statistics
 
+Each person has a fever curve for any period of up to 92 days and a page of
+statistics per year. A page for the household compares everyone.
+
 Statistics are calculated from the entries on request and never stored, so
 correcting an entry or a threshold also corrects every figure.
 
@@ -129,9 +132,12 @@ correcting an entry or a threshold also corrects every figure.
 | Subfebrile day | Highest reading of the day is at least the subfebrile limit but below the febrile limit; shown in yellow |
 | Febrile day | Highest reading of the day is at least the febrile limit; shown in red |
 | Sick day | A subfebrile or febrile day |
-| Episode | Sick days with at most two days without one between them |
+| Episode | Sick days with at most two days without one between them; one that spans New Year is listed in both years |
 | Readings and doses per day | Count per person and calendar day |
 | Medicine use | Per person and medicine: total doses, days with a dose, doses per month, average gap between days with a dose |
+
+The fever curve does not connect readings more than 24 hours apart, because the
+temperature in between is unknown.
 
 Days run from midnight to midnight in the configured time zone. Notes and
 diagnoses appear in the calendar without a sick-day color.

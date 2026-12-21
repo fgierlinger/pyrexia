@@ -127,3 +127,82 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .error { color: var(--febrile); font-weight: 600; }
 .notice { padding: 0.75rem 1rem; background: var(--panel); border: 1px solid currentColor; border-radius: 0.5rem; }
+
+/* Statistics */
+:root { --on-subfebrile: #1b2126; --on-febrile: light-dark(#fff, #1b2126); }
+
+.tabs { gap: 0; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.tabs a { flex: 1; padding: 0.6rem 0.25rem; text-align: center; text-decoration: none; }
+.tabs [aria-current] { box-shadow: inset 0 -3px var(--accent); }
+main .actions + .tabs { margin-top: 1rem; }
+main > .actions + .panel, main > .years, main > .tiles { margin-bottom: 1rem; }
+main > .actions + .panel, main > .tiles + .panel { margin-top: 1rem; }
+.button[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.years { display: flex; align-items: center; gap: 0.75rem; }
+.years select { flex: 1; }
+.years .button { width: auto; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.tiles .panel { gap: 0; padding: 0.75rem; }
+dt { color: var(--muted); font-size: 0.85rem; }
+dd { font-size: 1.35rem; font-weight: 600; white-space: nowrap; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: inherit; }
+thead th { color: var(--muted); font-size: 0.85rem; }
+th, td { padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--line); }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot { font-weight: 600; }
+details table { margin-top: 0.5rem; }
+summary { padding: 0.5rem 0; color: var(--accent); cursor: pointer; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; }
+.key { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; border-radius: 3px; background: var(--accent); }
+.key.subfebrile { background: var(--subfebrile); }
+.key.febrile { background: var(--febrile); }
+.key.dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
+
+.columns, .column-labels { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.columns { height: 10rem; border-bottom: 1px solid var(--line); }
+.columns.small { height: 5rem; }
+.column { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-height: 0; padding-top: 1.25rem; }
+.column .value { height: 0; line-height: 1.25rem; font-size: 0.8rem; transform: translateY(-1.25rem); }
+.stack { display: flex; flex-direction: column; gap: 2px; width: min(1.25rem, 70%); }
+.bar { flex: 1 0 0; background: var(--accent); }
+.bar:first-child { border-radius: 4px 4px 0 0; }
+.bar.subfebrile { background: var(--subfebrile); }
+.bar.febrile { background: var(--febrile); }
+.column.active .bar { opacity: 0.75; }
+.column-labels { margin-top: -0.75rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
+.use { display: grid; gap: 1rem; }
+.use > * { margin: 0; }
+.use p { margin-top: -0.75rem; }
+.use + .use { padding-top: 1rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1rem; }
+
+.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; }
+.month { table-layout: fixed; align-self: start; }
+.month caption { padding-bottom: 0.25rem; font-weight: 600; font-size: 0.9rem; text-align: left; }
+.month td { padding: 1px; border: 0; }
+.day { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; color: var(--muted); font-size: 0.7rem; text-decoration: none; }
+main a.day { color: var(--text); text-decoration: underline; }
+main a.day.subfebrile { background: var(--subfebrile); color: var(--on-subfebrile); }
+main a.day.febrile { background: var(--febrile); color: var(--on-febrile); font-weight: 700; }
+.day.remark::after { content: ""; position: absolute; top: 1px; right: 1px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+.curve { display: block; width: 100%; max-width: 32rem; margin: 0 auto; touch-action: pan-y; }
+.curve text { fill: var(--muted); font-size: 11px; }
+.curve .name { fill: var(--text); }
+.curve .grid { stroke: var(--line); }
+.curve .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.curve .crosshair { stroke: var(--text); }
+.curve polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.curve circle, .curve .dose { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.curve circle.subfebrile { fill: var(--subfebrile); }
+.curve circle.febrile { fill: var(--febrile); }
+.curve .dose { fill: var(--text); }
+
+.curve [hidden], .tip[hidden] { display: none; }
+.tip { position: absolute; z-index: 1; max-width: 14rem; padding: 0.4rem 0.6rem; border-radius: 0.4rem; background: var(--text); color: var(--bg); font-size: 0.85rem; white-space: pre-line; pointer-events: none; }
+.tip::first-line { font-weight: 700; }

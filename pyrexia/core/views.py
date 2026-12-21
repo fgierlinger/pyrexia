@@ -1,3 +1,4 @@
+import datetime as dt
 from dataclasses import dataclass
 
 from django.contrib import messages
@@ -8,9 +9,10 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from pyrexia.core import backup, forms, history, overview
+from pyrexia.core import backup, curve, forms, history, overview, statistics
 from pyrexia.core.models import (
     Diagnosis,
     Dose,
@@ -107,6 +109,62 @@ def delete_entry(request, kind, pk):
         "back": reverse("edit_entry", args=[kind, pk]),
     }
     return render(request, "pyrexia/delete.html", context)
+
+
+def household_statistics(request):
+    years = statistics.years()
+    year = chosen_year(request, years)
+    rows = [(person, statistics.year_report(person, year)) for person in Person.objects.all()]
+    # Hidden persons only appear in the years they have something to show for.
+    rows = [(p, report) for p, report in rows if not p.hidden or report.sick_days or report.doses]
+    context = {"rows": rows, "year": year, "years": years}
+    return render(request, "pyrexia/household_statistics.html", context)
+
+
+def person_statistics(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    years = statistics.years(person)
+    year = chosen_year(request, years)
+    context = {
+        "person": person,
+        "report": statistics.year_report(person, year),
+        "year": year,
+        "years": years,
+    }
+    return render(request, "pyrexia/person_statistics.html", context)
+
+
+def chosen_year(request, years: range) -> int:
+    year = request.GET.get("year", "")
+    return int(year) if year in map(str, years) else years[-1]
+
+
+def fever_curve(request, pk):
+    person = get_object_or_404(Person, pk=pk)
+    today = timezone.localdate()
+    last = min(chosen_date(request, "to") or today, today)
+    first = chosen_date(request, "from") or last - dt.timedelta(days=6)
+    first = min(max(first, last - dt.timedelta(days=curve.MAX_DAYS - 1)), last)
+    length = last - first + dt.timedelta(days=1)
+    context = {
+        "person": person,
+        "curve": curve.curve(person, first, last),
+        "first": first,
+        "last": last,
+        "earlier": (first - length, last - length),
+        "later": (first + length, last + length) if last < today else None,
+        "presets": [(days, today - dt.timedelta(days=days - 1)) for days in (3, 7, 30)],
+        "today": today,
+    }
+    return render(request, "pyrexia/curve.html", context)
+
+
+def chosen_date(request, name: str) -> dt.date | None:
+    try:
+        date = parse_date(request.GET.get(name, ""))
+    except ValueError:  # such as 30 February
+        return None
+    return date if date and date.year >= 2000 else None
 
 
 def household_settings(request):

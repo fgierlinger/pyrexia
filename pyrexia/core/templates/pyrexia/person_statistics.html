@@ -1,0 +1,89 @@
+{% extends "pyrexia/base.html" %}
+{% load pyrexia %}
+{% block title %}{{ person }}: statistics {{ year }} · PyRexia{% endblock %}
+{% block content %}
+<h1>{{ person }}</h1>
+{% include "pyrexia/person_nav.html" with current="statistics" %}
+{% include "pyrexia/year_nav.html" %}
+<dl class="tiles">
+  <div class="panel"><dt>Sick days</dt><dd>{{ report.sick_days|length }}</dd></div>
+  <div class="panel"><dt>Episodes</dt><dd>{{ report.episodes|length }}</dd></div>
+  <div class="panel"><dt>Highest</dt><dd>{% if report.high %}{{ report.high }} °C{% else %}–{% endif %}</dd></div>
+</dl>
+
+<section class="panel">
+  <h2>Sick days per month</h2>
+  {% include "pyrexia/legend.html" %}
+  <div class="columns" data-chart>
+    {% for month in report.months %}
+    <div class="column" data-tip="{{ month.first|date:'F' }}: {{ month.total }} sick day{{ month.total|pluralize }}&#10;{{ month.febrile }} febrile, {{ month.subfebrile }} subfebrile">
+      <span class="value">{% if month.total %}{{ month.total }}{% endif %}</span>
+      <span class="stack" style="height: {{ month.total|percent_of:report.most_sick_days }}">
+        {% if month.febrile %}<span class="bar febrile" style="flex-grow: {{ month.febrile }}"></span>{% endif %}
+        {% if month.subfebrile %}<span class="bar subfebrile" style="flex-grow: {{ month.subfebrile }}"></span>{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="column-labels" aria-hidden="true">{% for month in report.months %}<span>{{ month.first|date:"M"|slice:":1" }}</span>{% endfor %}</div>
+  <details>
+    <summary>Show as a table</summary>
+    <table>
+      <thead><tr><th scope="col">Month</th><th scope="col" class="number">Febrile</th><th scope="col" class="number">Subfebrile</th><th scope="col" class="number">Sick days</th></tr></thead>
+      <tbody>{% for month in report.months %}<tr><th scope="row">{{ month.first|date:"F" }}</th><td class="number">{{ month.febrile }}</td><td class="number">{{ month.subfebrile }}</td><td class="number">{{ month.total }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th scope="row">{{ year }}</th><td class="number">{{ report.febrile }}</td><td class="number">{{ report.subfebrile }}</td><td class="number">{{ report.sick_days|length }}</td></tr></tfoot>
+    </table>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Calendar</h2>
+  {% include "pyrexia/legend.html" with remarks=True %}
+  <div class="year">
+    {% for month in report.months %}
+    <table class="month">
+      <caption>{{ month.first|date:"F" }}</caption>
+      <tbody>
+        {% for week in month.weeks %}
+        <tr>{% for cell in week %}<td>{% if cell %}{% if cell.logged %}<a class="day {{ cell.level }}{% if cell.remark %} remark{% endif %}" href="{% url 'curve' person.pk %}?from={{ cell.day|date:'Y-m-d' }}&amp;to={{ cell.day|date:'Y-m-d' }}" aria-label="{{ cell.day|date:'j F' }}{% if cell.level %}, {{ cell.level }}{% endif %}{% if cell.remark %}, note or diagnosis{% endif %}">{{ cell.day.day }}</a>{% else %}<span class="day{% if cell.remark %} remark{% endif %}">{{ cell.day.day }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  </div>
+  <p class="muted help">Tap an underlined day to see its temperatures and medicine.</p>
+</section>
+
+<section class="panel">
+  <h2>Episodes</h2>
+  {% if report.episodes %}
+  <ul class="items">
+    {% for episode in report.episodes reversed %}
+    <li><a href="{% url 'curve' person.pk %}?from={{ episode.start|date:'Y-m-d' }}&amp;to={{ episode.end|date:'Y-m-d' }}">{% if episode.start == episode.end %}{{ episode.start|date:"j M Y" }}{% else %}{{ episode.start|date:"j M" }} – {{ episode.end|date:"j M Y" }}{% endif %}</a>
+      <span class="muted">{{ episode.sick_days|length }} sick day{{ episode.sick_days|length|pluralize }}, up to {{ episode.high }} °C</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">None in {{ year }}.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Medicine</h2>
+  {% for use in report.medicines %}
+  <section class="use">
+    <h3>{{ use.medicine }}</h3>
+    <p>{{ use.doses }} dose{{ use.doses|pluralize }} on {{ use.days }} day{{ use.days|pluralize }}{% if use.gap %}, <span class="muted">on average every {{ use.gap }} days</span>{% endif %}</p>
+    <div class="columns small" data-chart>
+      {% for month, count in use.months %}
+      <div class="column" data-tip="{{ month|date:'F' }}: {{ count }} dose{{ count|pluralize }}">
+        <span class="value">{% if count %}{{ count }}{% endif %}</span>
+        <span class="stack" style="height: {{ count|percent_of:report.most_doses }}">{% if count %}<span class="bar"></span>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="column-labels" aria-hidden="true">{% for month, count in use.months %}<span>{{ month|date:"M"|slice:":1" }}</span>{% endfor %}</div>
+  </section>
+  {% empty %}<p class="muted">None given in {{ year }}.</p>
+  {% endfor %}
+  {% if report.medicines %}<p class="muted help">Doses per month. The average counts from one day with a dose to the next.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "pyrexia/base.html" %}
+{% load l10n %}
+{% block title %}{{ person }}: fever curve · PyRexia{% endblock %}
+{% block content %}
+<h1>{{ person }}</h1>
+{% include "pyrexia/person_nav.html" with current="curve" %}
+<p class="actions">
+  {% for days, start in presets %}<a class="button" href="?from={{ start|date:'Y-m-d' }}&amp;to={{ today|date:'Y-m-d' }}" {% if first == start and last == today %}aria-current="true"{% endif %}>{{ days }} days</a>{% endfor %}
+</p>
+<section class="panel">
+  <h2>{% if first == last %}{{ first|date:"l, j F Y" }}{% else %}{{ first|date:"j M" }} – {{ last|date:"j M Y" }}{% endif %}</h2>
+  {% if curve.days %}
+  <ul class="legend">{% for limit in curve.limits %}<li><span class="key {{ limit.level }}"></span>{{ limit.level|capfirst }} from {{ limit.celsius }} °C</li>{% endfor %}</ul>
+  {% localize off %}
+  <svg class="curve" data-chart viewBox="0 0 {{ curve.width }} {{ curve.height }}" role="img" aria-label="Fever curve of {{ person }}. The table below has the values per day.">
+    {% for y, degree in curve.degrees %}<line class="grid" x1="{{ curve.left }}" x2="{{ curve.right }}" y1="{{ y }}" y2="{{ y }}"/><text x="{{ curve.left|add:-6 }}" y="{{ y }}" dy="4" text-anchor="end">{{ degree }}°</text>{% endfor %}
+    {% for x, label in curve.times %}<line class="grid" x1="{{ x }}" x2="{{ x }}" y1="{{ curve.top }}" y2="{{ curve.bottom }}"/>{% if x < 325 %}<text x="{{ x }}" y="{{ curve.bottom|add:15 }}">{{ label }}</text>{% endif %}{% endfor %}
+    {% for limit in curve.limits %}<line class="limit" x1="{{ curve.left }}" x2="{{ curve.right }}" y1="{{ limit.y }}" y2="{{ limit.y }}"/>{% endfor %}
+    <line class="crosshair" y1="{{ curve.top }}" y2="{{ curve.height }}" hidden/>
+    {% for line in curve.lines %}<polyline points="{{ line }}"/>{% endfor %}
+    {% for point in curve.points %}<circle class="{{ point.level }}" cx="{{ point.x }}" cy="{{ point.y }}" r="4.5" data-tip="{{ point.reading }}{% if point.level != 'normal' %} {{ point.level }}{% endif %}&#10;{{ point.reading.at|date:'D j M, H:i' }}"/>{% endfor %}
+    {% for lane in curve.lanes %}
+    <text class="name" x="{{ curve.left }}" y="{{ lane.y }}" dy="-9">{{ lane.name }}</text><line class="grid" x1="{{ curve.left }}" x2="{{ curve.right }}" y1="{{ lane.y }}" y2="{{ lane.y }}"/>
+    {% for x, dose in lane.doses %}<rect class="dose" x="-4.5" y="-4.5" width="9" height="9" rx="1" transform="translate({{ x }} {{ lane.y }}) rotate(45)" data-tip="{{ dose }}&#10;{{ dose.at|date:'D j M, H:i' }}, given by {{ dose.given_by }}"/>{% endfor %}
+    {% endfor %}
+  </svg>
+  {% endlocalize %}
+  {% if not curve.points %}<p class="muted">No temperature was logged in this period.</p>{% endif %}
+  {% else %}
+  <p class="muted">No temperature or medicine was logged in this period.</p>
+  {% endif %}
+  <p class="actions">
+    <a class="button" href="?from={{ earlier.0|date:'Y-m-d' }}&amp;to={{ earlier.1|date:'Y-m-d' }}">Earlier</a>
+    {% if later %}<a class="button" href="?from={{ later.0|date:'Y-m-d' }}&amp;to={{ later.1|date:'Y-m-d' }}">Later</a>{% endif %}
+  </p>
+</section>
+{% if curve.days %}
+<section class="panel">
+  <h2>Per day</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">Highest</th><th scope="col" class="number">Readings</th><th scope="col" class="number">Doses</th></tr></thead>
+    <tbody>{% for day in curve.days %}<tr><th scope="row">{{ day.day|date:"D j M" }}</th><td>{% if day.high %}<span class="key {{ day.level }}" title="{{ day.level }}"></span>{{ day.high }} °C{% else %}–{% endif %}</td><td class="number">{{ day.readings }}</td><td class="number">{{ day.doses }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
