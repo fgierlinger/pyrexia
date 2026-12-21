@@ -2,9 +2,9 @@
 
 > *Pyrexia* (noun): the medical term for fever. Conveniently, it starts with "Py".
 
-PyRexia is a self-hosted health log for your household. It tracks who is sick,
-how their fever develops and which medicine they were given, so nobody has to
-ask "when did they last get something?" at 3 a.m.
+PyRexia is a self-hosted health log for your household. It tracks fever, the
+medicine each person was given and who was sick when, so nobody has to ask
+"when did they last get something?" at 3 a.m.
 
 > [!NOTE]
 > PyRexia is in the design phase. The documentation describes the intended
@@ -16,43 +16,37 @@ Planned for the first version:
 
 **Log**
 
-- See when each person last took medicine, what it was and how much
-- Record medicine doses and temperature readings
-- Record when an illness starts and ends
+- See each person's latest temperature and the medicine given in the past
+  24 hours on one screen, designed for phones
+- Record temperature readings, medicine doses, notes and diagnoses
+- Backdate, edit and delete entries
+- Record who gave a dose
+- Log and read data through an API, for example from phone shortcuts or home
+  automation
 
 **Look back**
 
 - Fever curve per person, with medicine doses marked on it
-- Calendar of who was sick when
-- Sick days per person
-- Temperature readings and medicine doses per person and day
+- Readings and doses per person and day
+- Sick days per person, as a number, over time and in a yearly calendar
+- Episodes, which group sick days that are close together
+- How often each medicine was needed: total doses, days with a dose, doses per
+  month and the average gap
+
+PyRexia shows facts only. It has no reminders and does not say when the next
+dose is due.
 
 ## Quick start
 
-Once the first release is published:
-
-```bash
-docker run -d --name pyrexia -p 8000:8000 -v pyrexia-data:/data ghcr.io/fgierlinger/pyrexia:latest
-```
-
-Then open <http://localhost:8000>. See [Setup](docs/setup.md) for Docker
-Compose, configuration and backups.
-
-> [!WARNING]
-> PyRexia has no built-in login and stores health data. Do not expose it
-> directly to the internet.
+Once the first release is published, follow [Setup](docs/setup.md) to run
+PyRexia with Docker Compose and create the first user.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): components, data model and design decisions
-- [Setup](docs/setup.md): installation, configuration, development and releases
-
-## Contributing
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-Versions and the changelog are generated from them with
-[Commitizen](https://commitizen-tools.github.io/commitizen/). See
-[Development](docs/setup.md#development) to get started.
+- [Setup](docs/setup.md): installation, configuration, users, API tokens and backups
+- [Contributing](CONTRIBUTING.md): development, commits and releases
+- [Glossary](CONTEXT.md): what terms such as "sick day" and "episode" mean here
 
 ## Medical disclaimer
 
@@ -62,4 +56,4 @@ in doubt.
 
 ## License
 
-[MIT](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE)

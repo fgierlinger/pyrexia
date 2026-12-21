@@ -2,131 +2,181 @@
 
 [← Back to README](../README.md)
 
-This document describes the intended design of the first version.
+This document describes the intended design of the first version. Terms such as
+*sick day* and *episode* are defined in the [glossary](../CONTEXT.md).
 
 ## Overview
 
-PyRexia is a single Python web application in a single container. It renders
-its own pages and stores everything in one SQLite file on a mounted volume.
+PyRexia is a Django application in a single container. It serves its own pages
+and an API, and stores everything in one SQLite database on a mounted volume.
 
 ```mermaid
 flowchart LR
-    Browser["Browser (phone or desktop)"] -->|HTTP| Web
+    Browser["Browser (phone first)"] -->|session login| Pages
+    Client["Shortcut or automation"] -->|API token| API
 
     subgraph Container
-        Web["Web layer<br/>FastAPI, Jinja2, HTMX"] --> Services["Services<br/>logging and statistics"]
-        Services --> Data["Data access<br/>SQLAlchemy"]
+        Pages["Pages<br/>Django templates, HTMX"] --> Services["Services<br/>logging and statistics"]
+        API["API<br/>Django Ninja"] --> Services
+        Scheduler["Scheduler"] --> Backup["Database snapshot"]
     end
 
-    Data --> DB[("SQLite<br/>/data/pyrexia.db")]
+    Services --> DB[("/data/db.sqlite3")]
+    DB --> Backup
+    Backup --> Snapshots[("/data/backups/")]
 ```
+
+Pages and API use the same services, so both follow the same rules.
 
 ## Technology
 
 | Concern | Choice | Reason |
 | --- | --- | --- |
-| Language | Python 3.13 | Small codebase, good fit for data handling |
-| Web framework | FastAPI | Input validation and API documentation included |
-| User interface | Jinja2 and HTMX | Interactive pages without a separate frontend build |
+| Language | Python 3.13 | Good fit for a small web application |
+| Web framework | Django 5.2 LTS | Login, sessions, form protection and migrations included |
+| API | Django Ninja | Typed endpoints with generated documentation |
+| User interface | Django templates and HTMX | Interactive pages without a separate frontend build |
 | Charts | Chart.js | Handles the fever curve; served locally, no CDN |
-| Database | SQLite | No second container, and a backup is one file |
-| Data access | SQLAlchemy and Alembic | Typed models and versioned schema migrations |
-| Packaging | Docker, multi-stage build | Small image that runs as a non-root user |
+| Database | SQLite | No second container, and a snapshot is one file |
+| Web server | Gunicorn and WhiteNoise | Serves pages and static files from one container |
 
 ## Data model
 
 ```mermaid
 erDiagram
-    PERSON ||--o{ ILLNESS : has
-    PERSON ||--o{ TEMPERATURE : has
-    PERSON ||--o{ DOSE : takes
+    PERSON ||--o{ READING : has
+    PERSON ||--o{ DOSE : receives
+    PERSON ||--o{ NOTE : has
+    PERSON ||--o{ DIAGNOSIS : has
+    INGREDIENT |o--o{ MEDICINE : "is in"
     MEDICINE ||--o{ DOSE : "given as"
+    USER ||--o{ DOSE : gives
+    USER ||--o{ API_TOKEN : owns
 
     PERSON {
-        int id PK
         string name
-        bool active
+        bool hidden
     }
-    ILLNESS {
-        int id PK
-        int person_id FK
-        date started_on
-        date ended_on "empty while ongoing"
-        string note
-    }
-    TEMPERATURE {
-        int id PK
-        int person_id FK
+    READING {
         datetime measured_at
         decimal celsius
     }
-    MEDICINE {
-        int id PK
+    INGREDIENT {
         string name
-        string default_unit "ml, mg, tablet"
-        bool active
+    }
+    MEDICINE {
+        string name
+        string unit "ml, tablet"
+        bool hidden
     }
     DOSE {
-        int id PK
-        int person_id FK
-        int medicine_id FK
         datetime given_at
-        decimal amount
-        string unit
+        decimal amount "optional"
+        string comment "optional"
+    }
+    NOTE {
+        datetime noted_at
+        string text
+    }
+    DIAGNOSIS {
+        date diagnosed_on
+        string name
+    }
+    USER {
+        string username
+        string password_hash
+    }
+    API_TOKEN {
+        string name
+        string token_hash
+        bool can_write
     }
 ```
 
-Temperatures and doses belong to a person, not to an illness. A reading can
-therefore be logged first, before anyone decides whether it is an illness.
-People and medicines are deactivated rather than deleted, which keeps the
-history intact.
+- A user logs in; a person is tracked. The two are not linked.
+- "Given by" defaults to the user who logs the dose and can be changed.
+- The amount of a new dose defaults to the last one for that person and medicine.
+- Persons and medicines that have entries can be hidden but not deleted, so old
+  statistics stay correct.
+- Entries can be edited and deleted by every user. There is no change history.
+
+## First screen
+
+One card per person shows the latest temperature and the last dose of each
+active ingredient in the past 24 hours, with the time since then. Medicines
+without an ingredient are listed by name. Each card has buttons to add a
+reading, dose or note.
 
 ## Statistics
 
-Statistics are calculated from the logged entries on request. Nothing is stored
-twice, so correcting an entry also corrects every figure.
+Statistics are calculated from the entries on request and never stored, so
+correcting an entry or a threshold also corrects every figure.
 
 | Figure | Definition |
 | --- | --- |
-| Last medicine | Most recent dose per person |
-| Sick day | Calendar day covered by at least one illness, including its first and last day |
-| Ongoing illness | Counts up to and including today |
-| Doses per day | Number of doses per person and calendar day |
-| Readings per day | Number of temperature readings per person and calendar day |
+| Subfebrile day | Highest reading of the day is at least 37.5 °C but below 38.0 °C; shown in yellow |
+| Febrile day | Highest reading of the day is at least 38.0 °C; shown in red |
+| Sick day | A subfebrile or febrile day |
+| Episode | Sick days with at most two days without one between them |
+| Readings and doses per day | Count per person and calendar day |
+| Medicine use | Per person and medicine: total doses, days with a dose, doses per month, average gap between days with a dose |
 
-Overlapping illnesses of one person count each day only once.
+Days run from midnight to midnight in the configured time zone. Notes and
+diagnoses appear in the calendar without a sick-day color.
+
+## Users and API access
+
+- Users log in with a username and password. They are created with the
+  `createuser` command; there is no sign-up page.
+- All users have the same rights.
+- Logins last 180 days and are renewed with every visit.
+- Each user creates and revokes their own API tokens. A token is read-only or
+  read and write, and only its hash is stored.
+- Doses logged through the API are given by the token's owner unless the
+  request names another user.
+- Users cannot be managed through the API.
+
+## Backups
+
+A scheduler process runs next to the web server in the same container. At 03:00
+it writes a consistent copy of the database to `backups/` using SQLite's own
+backup function, and keeps the newest 14. After downtime, it catches up once.
+PyRexia shows a warning when the latest snapshot is more than two days old,
+which also reveals a scheduler that has stopped.
 
 ## Design decisions
 
-- **Illnesses are recorded explicitly.** They are not derived from fever, since
-  many illnesses come without one.
-- **Timestamps are stored in UTC.** They are grouped into days using the
-  configured time zone, so a dose at 00:30 counts towards the right day.
-- **Temperatures are stored in Celsius.** Other units are a display concern.
-- **No built-in login.** Access control is left to a reverse proxy or private
-  network. Anyone who can reach the application can read and change all data.
-- **No outbound connections.** Health data never leaves the container, and all
+- **Only temperature makes a sick day.** Medicine is also given for recurring
+  conditions without fever, which would otherwise count as sickness. The cost
+  is that an illness without a raised temperature adds no sick days.
+- **Episodes are calculated, not entered.** Nobody has to remember to start or
+  end an illness.
+- **Facts only.** PyRexia never suggests whether another dose is safe, because
+  an unlogged dose would make that advice wrong.
+- **Local login only.** This is enough for one household. Single sign-on can be
+  added later through Django's authentication system.
+- **No outbound connections.** Health data never leaves the server, and all
   assets are served locally.
-- **No dosage advice.** The application shows what was given and when, but never
-  whether another dose is safe.
+
+## Not in the first version
+
+Single sign-on, symptom lists, medicine schedules, reminders, export, offline
+use, products with several active ingredients and languages other than English.
 
 ## Planned repository layout
 
 ```text
 .
-├── src/pyrexia/
-│   ├── main.py          # Application entry point
-│   ├── config.py        # Environment configuration
-│   ├── models.py        # Database models
-│   ├── routes/          # Pages and form handling
-│   ├── services/        # Logging and statistics
-│   ├── templates/       # Jinja2 templates
-│   └── static/          # CSS, HTMX, Chart.js
-├── migrations/          # Alembic migrations
+├── pyrexia/             # Django project: models, services, pages, API
 ├── tests/
 ├── docs/
+├── .github/
+│   ├── rulesets/        # Prepared branch rules
+│   └── workflows/       # Checks, images and releases
+├── manage.py
 ├── Dockerfile
+├── docker-entrypoint.sh
 ├── compose.yaml
-├── pyproject.toml
-└── .cz.yaml
+├── .env.example
+└── pyproject.toml       # Dependencies and Commitizen configuration
 ```
