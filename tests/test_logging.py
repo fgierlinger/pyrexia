@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
-from pyrexia.core.models import Diagnosis, Dose, Medicine, Note, Person, Reading
+from pyrexia.core.models import Diagnosis, Dose, HouseholdSettings, Medicine, Note, Person, Reading
 
 pytestmark = pytest.mark.django_db
 
@@ -27,7 +27,32 @@ def test_log_a_reading_that_starts_with_the_local_time(alex, mia, now):
     assert "Saved for Mia: 38.5 °C" in text(response)
 
 
-@pytest.mark.parametrize("celsius", ["385", "3.85", "", "abc", "38.55"])
+@pytest.mark.parametrize("separator", [",", "."])
+def test_decimals_with_comma_or_point(alex, user, mia, nurofen, separator):
+    at = {"at": "2026-01-15T02:00"}
+    dose = {"medicine": nurofen.pk, "amount": f"2{separator}5", "given_by": user.pk}
+
+    alex.post(f"/persons/{mia.pk}/reading/new/", {"celsius": f"38{separator}5"} | at)
+    alex.post(f"/persons/{mia.pk}/dose/new/", dose | at)
+    alex.post(
+        "/settings/",
+        {"subfebrile_from": f"37{separator}3", "febrile_from": f"38{separator}2"},
+    )
+
+    assert Reading.objects.get().celsius == Decimal("38.5")
+    assert Dose.objects.get().amount == Decimal("2.5")
+    assert HouseholdSettings.load().febrile_from == Decimal("38.2")
+
+
+def test_decimals_use_a_text_input_with_the_number_keypad(alex, mia):
+    """A number input refuses the comma on iPhones."""
+    for url in [f"/persons/{mia.pk}/reading/new/", f"/persons/{mia.pk}/dose/new/", "/settings/"]:
+        page = text(alex.get(url))
+        assert 'type="number"' not in page
+        assert 'inputmode="decimal"' in page
+
+
+@pytest.mark.parametrize("celsius", ["385", "3.85", "", "abc", "38.55", "3,8,5"])
 def test_impossible_temperatures_are_refused(alex, mia, now, celsius):
     response = alex.post(
         f"/persons/{mia.pk}/reading/new/", {"celsius": celsius, "at": "2027-01-15T02:45"}
