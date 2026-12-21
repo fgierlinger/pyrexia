@@ -1,0 +1,61 @@
+name: release
+
+# Started by hand: Actions > release > Run workflow.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # The App may push to the protected main branch and, unlike GITHUB_TOKEN,
+      # starts the image workflow when it publishes the release.
+      - name: App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Bump version and changelog
+        id: bump
+        run: |
+          pip install "commitizen>=4.20,<5" "uv==0.13.13"
+          git config user.name "pyrexia-release[bot]"
+          git config user.email "pyrexia-release[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          # 21 = no commits that warrant a release (docs, ci, chore, ...).
+          cz --no-raise 21 bump --yes --changelog-to-stdout > release-notes.md
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then
+            echo "Nothing to release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          version=$(cz version --project)
+          # cz creates a lightweight tag, which --follow-tags would skip.
+          git push --atomic origin HEAD:main "v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub release
+        if: steps.bump.outputs.version
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: v${{ steps.bump.outputs.version }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file release-notes.md

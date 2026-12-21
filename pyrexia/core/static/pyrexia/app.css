@@ -1,0 +1,69 @@
+/* Phone first; follows the device's light or dark mode. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f6f7, #101316);
+  --panel: light-dark(#fff, #1a1f24);
+  --text: light-dark(#1b2126, #e6e9ec);
+  --muted: light-dark(#5b6670, #9aa5af);
+  --line: light-dark(#d5dade, #343c44);
+  --accent: light-dark(#0b6470, #7fcfda);
+  --on-accent: light-dark(#fff, #0b2529);
+  --subfebrile: light-dark(#e0ab00, #f2c230);
+  --febrile: light-dark(#c8322b, #f0665e);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+header, main, footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+header, nav { display: flex; align-items: center; gap: 1rem; }
+header { justify-content: space-between; }
+.brand { color: inherit; font-weight: 700; text-decoration: none; }
+nav a, .link { color: var(--accent); padding: 0.6rem 0; }
+.link { border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+nav [aria-current] { font-weight: 700; }
+
+h1 { font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+h2 { font-size: 1.1rem; margin: 0; }
+.muted, footer { color: var(--muted); }
+footer { font-size: 0.85rem; }
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.panel > * { margin: 0; }
+
+.field { display: grid; gap: 0.25rem; }
+.field.subfebrile_from, .field.febrile_from { padding-left: 0.75rem; border-left: 0.3rem solid; }
+.field.subfebrile_from { border-color: var(--subfebrile); }
+.field.febrile_from { border-color: var(--febrile); }
+
+input, .primary {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit; /* at least 16px, or iPhones zoom in on focus */
+}
+input { background: var(--bg); color: inherit; }
+.primary { border: 0; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+
+.error { color: var(--febrile); font-weight: 600; }
+.notice { padding: 0.75rem 1rem; background: var(--panel); border: 1px solid var(--accent); border-radius: 0.5rem; }

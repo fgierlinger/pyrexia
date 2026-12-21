@@ -1,0 +1,16 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}Settings · PyRexia{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form class="panel" method="post">
+  {% csrf_token %}
+  <h2>Temperature limits</h2>
+  <p class="muted">They apply to everyone in the household, including days already logged.</p>
+  {% for error in form.non_field_errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+  {% for field in form %}
+  <label class="field {{ field.name }}" for="{{ field.id_for_label }}"><span>{{ field.label }} (°C)</span>{{ field }}</label>
+  {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+  {% endfor %}
+  <button class="primary" type="submit">Save</button>
+</form>
+{% endblock %}

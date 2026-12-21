@@ -7,8 +7,9 @@ medicine each person was given and who was sick when, so nobody has to ask
 "when did they last get something?" at 3 a.m.
 
 > [!NOTE]
-> PyRexia is in the design phase. The documentation describes the intended
-> first version; there is no runnable release yet.
+> PyRexia is in early development. You can log in and set the temperature
+> limits, but not log anything yet. The documentation describes the intended
+> first version.
 
 ## Features
 
@@ -30,6 +31,7 @@ Planned for the first version:
 - Readings and doses per person and day
 - Sick days per person, as a number, over time and in a yearly calendar
 - Episodes, which group sick days that are close together
+- Temperature limits for yellow (subfebrile) and red (febrile) days, set in the app
 - How often each medicine was needed: total doses, days with a dose, doses per
   month and the average gap
 

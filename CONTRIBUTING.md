@@ -2,9 +2,6 @@
 
 [← Back to README](README.md)
 
-> [!NOTE]
-> The application and the workflows described here do not exist yet.
-
 ## Development
 
 You need Python 3.13 and [uv](https://docs.astral.sh/uv/).
@@ -59,7 +56,15 @@ Below 1.0.0, breaking changes raise the minor version.
 
 The release workflow runs [Commitizen](https://commitizen-tools.github.io/commitizen/),
 which derives the version from the commits since the last release. It stops if
-none of them warrants one.
+none of them warrants one. To start it, open **Actions > release** on GitHub and
+select **Run workflow**, or run:
+
+```bash
+gh workflow run release.yml
+```
+
+The version commit is also pushed to `main`, so it gets a `sha-<commit>` image
+too.
 
 ## Repository setup
 
@@ -74,15 +79,14 @@ Store its ID as the variable `RELEASE_APP_ID` and its private key as the secret
 
 ### Protection of main
 
-The rules are prepared in
-[`.github/rulesets/main.json`](.github/rulesets/main.json) but not active,
-because GitHub does not enforce them for this repository while it is private.
-They require a pull request, passing checks and squash merges, and allow only
-the release app to bypass them.
+A ruleset protects `main`. It requires a pull request, passing checks and squash
+merges, and only the release app can bypass it. A copy of the rules is in
+[`.github/rulesets/main.json`](.github/rulesets/main.json); changing the file
+does not change the active rules.
 
-Once the repository is public and the checks workflow exists, make sure that
-`actor_id` in the file is the ID of the release app, then activate the rules:
+To set up the same protection in another repository, replace `actor_id` with the
+ID of its release app, then run:
 
 ```bash
-gh api --method POST repos/fgierlinger/pyrexia/rulesets --input .github/rulesets/main.json
+gh api --method POST repos/<owner>/<repository>/rulesets --input .github/rulesets/main.json
 ```

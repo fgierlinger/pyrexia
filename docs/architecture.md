@@ -2,7 +2,8 @@
 
 [← Back to README](../README.md)
 
-This document describes the intended design of the first version. Terms such as
+This document describes the intended design of the first version. So far, login,
+settings, the container and the workflows exist. Terms such as
 *sick day* and *episode* are defined in the [glossary](../CONTEXT.md).
 
 ## Overview
@@ -86,6 +87,10 @@ erDiagram
         string username
         string password_hash
     }
+    HOUSEHOLD_SETTINGS {
+        decimal subfebrile_from "default 37.5"
+        decimal febrile_from "default 38.0"
+    }
     API_TOKEN {
         string name
         string token_hash
@@ -96,6 +101,7 @@ erDiagram
 - A user logs in; a person is tracked. The two are not linked.
 - "Given by" defaults to the user who logs the dose and can be changed.
 - The amount of a new dose defaults to the last one for that person and medicine.
+- The household settings are a single row that every user can change in the app.
 - Persons and medicines that have entries can be hidden but not deleted, so old
   statistics stay correct.
 - Entries can be edited and deleted by every user. There is no change history.
@@ -114,8 +120,8 @@ correcting an entry or a threshold also corrects every figure.
 
 | Figure | Definition |
 | --- | --- |
-| Subfebrile day | Highest reading of the day is at least 37.5 °C but below 38.0 °C; shown in yellow |
-| Febrile day | Highest reading of the day is at least 38.0 °C; shown in red |
+| Subfebrile day | Highest reading of the day is at least the subfebrile limit but below the febrile limit; shown in yellow |
+| Febrile day | Highest reading of the day is at least the febrile limit; shown in red |
 | Sick day | A subfebrile or febrile day |
 | Episode | Sick days with at most two days without one between them |
 | Readings and doses per day | Count per person and calendar day |
@@ -163,15 +169,16 @@ which also reveals a scheduler that has stopped.
 Single sign-on, symptom lists, medicine schedules, reminders, export, offline
 use, products with several active ingredients and languages other than English.
 
-## Planned repository layout
+## Repository layout
 
 ```text
 .
-├── pyrexia/             # Django project: models, services, pages, API
+├── pyrexia/             # Django project
+│   └── core/            # Models, pages, commands and static files
 ├── tests/
 ├── docs/
 ├── .github/
-│   ├── rulesets/        # Prepared branch rules
+│   ├── rulesets/        # Branch rules for main
 │   └── workflows/       # Checks, images and releases
 ├── manage.py
 ├── Dockerfile

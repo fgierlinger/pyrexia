@@ -1,0 +1,13 @@
+{% extends "pyrexia/base.html" %}
+{% block title %}Log in · PyRexia{% endblock %}
+{% block content %}
+<form class="panel" method="post" action="{% url 'login' %}">
+  {% csrf_token %}
+  <h1>Log in</h1>
+  {% if form.errors %}<p class="error" role="alert">The username or password is wrong.</p>{% endif %}
+  <label class="field" for="id_username"><span>Username</span><input id="id_username" name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+  <label class="field" for="id_password"><span>Password</span><input id="id_password" name="password" type="password" autocomplete="current-password" required></label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="primary" type="submit">Log in</button>
+</form>
+{% endblock %}
