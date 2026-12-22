@@ -42,3 +42,17 @@ def test_logout(alex):
     alex.post("/logout/")
 
     assert alex.get("/").status_code == 302
+
+
+@pytest.mark.django_db
+def test_footer_shows_the_love_line_and_after_login_the_version(client, user):
+    love = 'made with <span class="heart">♥</span> by'
+
+    login_page = client.get("/login/").content.decode()
+    assert love in login_page
+    assert "logged in as" not in login_page
+
+    client.force_login(user)
+    home = client.get("/").content.decode()
+    assert love in home
+    assert "logged in as alex" in home

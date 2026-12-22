@@ -24,6 +24,9 @@
     {% for message in messages %}<p class="notice{% if message.level_tag == 'error' %} error{% endif %}" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-  {% if user.is_authenticated %}<footer>PyRexia {{ version }} · logged in as {{ user.get_username }}</footer>{% endif %}
+  <footer>
+    <p>made with <span class="heart">♥</span> by <span role="img" aria-label="husband">🤵</span> for <span role="img" aria-label="wife">👰</span></p>
+    {% if user.is_authenticated %}<p>PyRexia {{ version }} · logged in as {{ user.get_username }}</p>{% endif %}
+  </footer>
 </body>
 </html>
