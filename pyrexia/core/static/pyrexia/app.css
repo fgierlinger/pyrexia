@@ -1,15 +1,25 @@
 /* Phone first; follows the device's light or dark mode. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f5f6f7, #101316);
-  --panel: light-dark(#fff, #1a1f24);
-  --text: light-dark(#1b2126, #e6e9ec);
-  --muted: light-dark(#5b6670, #9aa5af);
-  --line: light-dark(#d5dade, #343c44);
-  --accent: light-dark(#0b6470, #7fcfda);
-  --on-accent: light-dark(#fff, #0b2529);
-  --subfebrile: light-dark(#e0ab00, #f2c230);
-  --febrile: light-dark(#c8322b, #f0665e);
+  /* Moos und Holz */
+  --bg: light-dark(#fbfcfb, #161a14);
+  --panel: light-dark(#ffffff, #20261d);
+  --text: light-dark(#23291f, #ede8da);
+  --muted: light-dark(#575d50, #b0b4a3);
+  --line: light-dark(#e2e8e3, #343b2e);
+  --border: light-dark(#837f6b, #7d8470);
+  --accent: light-dark(#0f6b43, #a8c08f);
+  --on-accent: light-dark(#ffffff, #17200f);
+  --wood: light-dark(#b88a5a, #c99d6c);
+  --subfebrile: light-dark(#d99a1e, #ecc35c);
+  --febrile: light-dark(#bc3f2c, #ee7d69);
+}
+
+@font-face {
+  font-family: Figtree;
+  src: url("figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +28,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 1rem/1.5 system-ui, sans-serif;
+  font: 1rem/1.5 Figtree, system-ui, sans-serif;
 }
 
 header, main, footer {
@@ -28,7 +38,7 @@ header, main, footer {
 }
 
 header, nav { display: flex; align-items: center; gap: 1rem; }
-header { justify-content: space-between; }
+header { justify-content: space-between; border-bottom: 2px solid var(--wood); }
 .brand { color: inherit; font-weight: 700; text-decoration: none; }
 nav a, .link { color: var(--accent); padding: 0.6rem 0; }
 .link { border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
@@ -48,7 +58,7 @@ footer .heart { color: var(--febrile); }
   padding: 1rem;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
 }
 .panel > * { margin: 0; }
 
@@ -66,12 +76,12 @@ input, select, textarea, .button {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
   color: inherit;
   font: inherit; /* at least 16px, or iPhones zoom in on focus */
 }
-input, select, textarea { background: var(--bg); }
+input, select, textarea { background: var(--panel); }
 /* iOS Safari draws date and time fields natively: wider than their box and with the
    value centered. Make them behave like every other field. */
 input[type="date"], input[type="datetime-local"] {
@@ -91,6 +101,7 @@ input[type="checkbox"] { width: 1.5rem; min-height: 1.5rem; accent-color: var(--
   align-items: center;
   justify-content: center;
   background: var(--panel);
+  border-radius: 0.625rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -133,7 +144,7 @@ li.row { display: flex; justify-content: space-between; align-items: center; gap
 .notice { padding: 0.75rem 1rem; background: var(--panel); border: 1px solid currentColor; border-radius: 0.5rem; }
 
 /* Statistics */
-:root { --on-subfebrile: #1b2126; --on-febrile: light-dark(#fff, #1b2126); }
+:root { --on-subfebrile: #23291f; --on-febrile: light-dark(#fff, #161a14); }
 
 .tabs { gap: 0; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .tabs a { flex: 1; padding: 0.6rem 0.25rem; text-align: center; text-decoration: none; }
