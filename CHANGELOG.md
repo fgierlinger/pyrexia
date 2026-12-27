@@ -1,3 +1,10 @@
+## v0.4.0 (2026-12-27)
+
+### Feat
+
+- apply the Moos und Holz style (#8)
+- add a footer line made with love (#9)
+
 ## v0.3.0 (2026-12-21)
 
 ### Feat
